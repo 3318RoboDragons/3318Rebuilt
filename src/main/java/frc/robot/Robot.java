@@ -21,7 +21,7 @@ public class Robot extends TimedRobot {
 
   /**
    * This function is run when the robot is first started up and should be used for any
-   * initialization code.
+   * initialization code. 
    */
   public Robot() {
     m_chooser.setDefaultOption("Default Auto", kDefaultAuto);
@@ -57,6 +57,8 @@ public class Robot extends TimedRobot {
   }
 
   /** This function is called periodically during autonomous. */
+
+  // make sure to start spinning the hopper neo 
   @Override
   public void autonomousPeriodic() {
     switch (m_autoSelected) {
