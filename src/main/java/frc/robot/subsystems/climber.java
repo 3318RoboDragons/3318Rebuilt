@@ -1,9 +1,9 @@
 package frc.robot.subsystems;
 
-//import com.ctre.phoenix.motorcontrol.can.TalonFX;
+import com.ctre.phoenix6.hardware.TalonFX;
 
 //import edu.wpi.first.wpilibj.TalonFX;
-import edu.wpi.first.wpilibj.motorcontrol.PWMTalonFX;
+//import edu.wpi.first.wpilibj.motorcontrol.PWMTalonFX;
 import edu.wpi.first.wpilibj.motorcontrol.MotorController;
 import edu.wpi.first.wpilibj.motorcontrol.PWMVictorSPX;  // Or any other motor controller, in case you use one alongside the TalonFX
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;  // For debugging and logging motor outputs
@@ -19,14 +19,15 @@ import edu.wpi.first.wpilibj2.command.Commands;
 
 
 public class climber extends SubsystemBase {
-    double a = 0.7; //random number
-    double b = 1.0;
-    public static final MotorController motor = new PWMTalonFX(0); //not spark
+    public final double speed = 1;
+    public static final TalonFX motor = new TalonFX(0); 
     
+    private static boolean isMotorMoving;
+
     public Command extendClimber()
     {
         return Commands.startEnd(
-            () -> climber.set(-1*a),
+            () -> climber.set(-1 * speed),
             () -> climber.set(0),
             this
         );
@@ -34,7 +35,7 @@ public class climber extends SubsystemBase {
     public Command retractClimber()
     {
         return Commands.startEnd(
-            () -> climber.set(a),
+            () -> climber.set(1 * speed),
             () -> climber.set(0),
             this
         );
@@ -46,7 +47,7 @@ public class climber extends SubsystemBase {
     public Command resetClimber()
     {
         return Commands.startEnd(
-            () -> climber.set(b), 
+            () -> climber.set(speed), 
             () -> climber.set(0), 
             this
         );
@@ -54,7 +55,10 @@ public class climber extends SubsystemBase {
     public static void set(double speed)
     {
         motor.set(speed);
-
-        boolean isMotorMoving = (speed != 0);
+        isMotorMoving = (speed != 0);
     }
+    public boolean getClimberMoving()
+    {
+        return isMotorMoving;
+    } 
 }
