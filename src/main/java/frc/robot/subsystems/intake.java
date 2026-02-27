@@ -32,7 +32,7 @@ public class intake extends SubsystemBase{
     public Command OuttakeFuel()
     {
         return Commands.startEnd(
-            () -> intake.setNeo(0.5),
+            () -> intake.setNeo(-0.5),
             () ->  intake.setNeo(0),
             this
         );
