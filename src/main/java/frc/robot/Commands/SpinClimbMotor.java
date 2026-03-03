@@ -1,4 +1,4 @@
-package frc.robot.commands;
+package frc.robot.Commands;
 
 import frc.robot.subsystems.Climber;
 import edu.wpi.first.wpilibj2.command.CommandBase;
@@ -7,6 +7,7 @@ public class SpinClimbMotor extends CommandBase
 {
     private final Climber climberSubsystem;
     private final double speedPercentage;
+    
 
     public SpinClimbMotor(Climber climberSubsystem, double speedPercentage)
     {
