@@ -6,10 +6,15 @@ import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.InstantCommand;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 
-import frc.robot.subsystems.*;
+import frc.robot.subsystems.Climber;
+import frc.robot.commands.SpinClimbMotor;
+import frc.robot.subsystems.Intake;
+import frc.robot.commands.SpinIntakeArmMotor;
+import frc.robot.commands.SpinIntakeWheelMotor;
+
+//import frc.robot.subsystems.*;
 
 public class RobotContainer {
-    private static RobotContainer m_robotContainer = new RobotContainer();
     public final CommandXboxController driver = new CommandXboxController(0);
 
     
@@ -21,7 +26,8 @@ public class RobotContainer {
   	private final SlewRateLimiter strafeLimiter = new SlewRateLimiter(5.0);
   	private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(5.0);
     
-    public final intake intakeSubsystemInstance = new intake();
+    private final Climber climberSubsystem = new Climber();
+    private final Intake intakeSubsystem = new Intake();
 
     private RobotContainer()
     {
@@ -30,11 +36,13 @@ public class RobotContainer {
 
     public void configureControllerButtons()
     {
-        final Trigger intakeTrigger = driver.a();
-        final Trigger outtakeTrigger = driver.b();
+        driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
+        driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
 
-        intakeTrigger.onTrue(intakeSubsystemInstance.intakeFuel());
-        outtakeTrigger.onTrue(intakeSubsystemInstance.OuttakeFuel());
+        driver.x().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, 0.5));
+        driver.y().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, -0.5));
+
+        driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
     }
 
     public static RobotContainer getInstance() {

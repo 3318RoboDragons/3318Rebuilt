@@ -10,7 +10,7 @@ import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-public class swerve extends SubsystemBase {
+public class Swerve extends SubsystemBase {
      Translation2d m_frontLeftModuleLocation = new Translation2d(-1,2);
      Translation2d m_frontRightModuleLocation = new Translation2d(1,2);
      Translation2d m_backLeftModuleLocation = new Translation2d(1,-2);

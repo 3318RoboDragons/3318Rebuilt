@@ -1,70 +1,56 @@
 package frc.robot.subsystems;
 
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-
-// import com.revrobotics.CANSparkMax;
-// import com.revrobotics.CANSparkLowLevel.MotorType;
-
-import com.ctre.phoenix6.hardware.CANcoder;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import com.ctre.phoenix6.hardware.TalonFX;
 import com.revrobotics.spark.SparkMax;
+import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.spark.config.IdleMode;
 
+import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.controls.DutyCycleOut;
 
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
-public class intake extends SubsystemBase{
-    
-    public static SparkMax intakeMotor = new SparkMax(0, MotorType.kBrushless); //CAN ID
-    private static boolean isMotorMoving;
+public class Intake extends SubsystemBase{
+    private final SparkMax intakeArmMotor;
+    private final TalonFX intakeWheelMotor;
+    private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
-    public Command intakeFuel()
+    public Intake()
     {
-        return Commands.startEnd(
-            () -> intake.setNeo(0.5),
-            () ->  intake.setNeo(0),
-            this
-        );
+        intakeArmMotor = new SparkMax(INTAKE_ARM_NEO_PORT, MotorType.kBrushless); //neo
+        intakeWheelMotor = new TalonFX(INTAKE_WHEEL_KRAKEN_PORT); //kraken
+        SparkMaxConfig armConfig = new SparkMaxConfig();
         
+        armConfig
+            .smartCurrentLimit(40)
+            .idleMode(IdleMode.kBrake)
+            .inverted(false);
+
+        intakeArmMotor.configure(
+            armConfig,
+            SparkMax.ResetMode.kResetSafeParameters,
+            SparkMax.PersistMode.kPersistParameters
+        );
+    }
+    //neo methods (arm)
+    public void setArmSpeed(double speed)
+    {
+        intakeArmMotor.set(speed);
     }
 
-    public Command OuttakeFuel()
+    public void stop()
     {
-        return Commands.startEnd(
-            () -> intake.setNeo(-0.5),
-            () ->  intake.setNeo(0),
-            this
-        );
-        
+        intakeArmMotor.stopMotor();
+    }
+    //kraken methods (flywheel)
+    public void setWheelSpeedPercentage(double speed)
+    {
+        intakeWheelMotor.setControl(percentageSpeed.withOutput(speed));
     }
 
-    // public Command retract()
-    // {
-    //     return Commands.startEnd{
-
-    //     };
-    // }
-
-    // public Command startIntake()
-    // {
-    //     return Commands.startEnd{
-
-    //     };
-    // }
-
-    // public Command stop()
-    // {
-    //     return Commands.startEnd{
-
-    //     };
-    // }
-
-    public static void setNeo(double speed)
+    public void stopWheel()
     {
-        intakeMotor.set(speed);
-
-        isMotorMoving = (speed != 0);
+        intakeWheelMotor.setControl(percentageSpeed.withOutput(0));
     }
 }
 
