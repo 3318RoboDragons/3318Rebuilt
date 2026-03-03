@@ -19,8 +19,8 @@ public class Intake extends SubsystemBase {
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
     public Intake() {
-        intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_PORT, MotorType.kBrushless); // neo
-        intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_PORT); // kraken
+        intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_ID, MotorType.kBrushless); // neo
+        intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID); // kraken
         SparkMaxConfig armConfig = new SparkMaxConfig();
 
         armConfig

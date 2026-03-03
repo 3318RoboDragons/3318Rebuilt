@@ -7,8 +7,8 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
 public class Shooter extends SubsystemBase {
-    private final TalonFX rightShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_KRAKEN_PORT);
-    private final TalonFX leftShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_KRAKEN_PORT);
+    private final TalonFX rightShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_KRAKEN_ID);
+    private final TalonFX leftShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_KRAKEN_ID);
     private final DutyCycleOut shooterMotorDutyRequest = new DutyCycleOut(0);
 
     public void setPercent(double speed) {

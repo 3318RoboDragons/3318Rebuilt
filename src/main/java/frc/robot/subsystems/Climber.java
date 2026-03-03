@@ -22,7 +22,7 @@ public class Climber extends SubsystemBase {
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
     public Climber() {
-        climbMotor = new TalonFX(Constants.CLIMBER_KRAKEN_PORT);
+        climbMotor = new TalonFX(Constants.CLIMBER_KRAKEN_ID);
         var config = new TalonFXConfiguration();
 
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;

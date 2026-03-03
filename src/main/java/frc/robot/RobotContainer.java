@@ -5,11 +5,16 @@ import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Climber;
+import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Shooter;
+
 import frc.robot.Commands.SpinClimbMotor;
 import frc.robot.Commands.SpinIntakeArmMotor;
 import frc.robot.Commands.SpinIntakeWheelMotor;
+import frc.robot.Commands.SpinFeederMotor;
 
 //import frc.robot.subsystems.Shooter;
 
@@ -27,6 +32,8 @@ public class RobotContainer {
 
     private final Climber climberSubsystem = new Climber();
     private final Intake intakeSubsystem = new Intake();
+    private final Feeder feederSubsystem = new Feeder();
+    private final Shooter shooterSubsystem = new Shooter();
 
     public RobotContainer() {
         configureControllerButtons();
@@ -40,6 +47,7 @@ public class RobotContainer {
         driver.y().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, -0.5));
 
         driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
+        driver.rightBumper().toggleOnTrue(new SpinFeederMotor(feederSubsystem, 0.8));
     }
 
 }
