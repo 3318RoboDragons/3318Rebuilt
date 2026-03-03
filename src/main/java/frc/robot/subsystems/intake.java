@@ -1,10 +1,11 @@
 package frc.robot.subsystems;
 
+import com.revrobotics.PersistMode;
+import com.revrobotics.ResetMode;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
+import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
-import com.revrobotics.spark.config.IdleMode;
-import can.revrobotics.spark.config.;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.DutyCycleOut;
@@ -12,50 +13,43 @@ import com.ctre.phoenix6.controls.DutyCycleOut;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
-public class Intake extends SubsystemBase{
+public class Intake extends SubsystemBase {
     private final SparkMax intakeArmMotor;
     private final TalonFX intakeWheelMotor;
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
-    public Intake()
-    {
-        intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_PORT, MotorType.kBrushless); //neo
-        intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_PORT); //kraken
+    public Intake() {
+        intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_PORT, MotorType.kBrushless); // neo
+        intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_PORT); // kraken
         SparkMaxConfig armConfig = new SparkMaxConfig();
-        
-        armConfig
-            .smartCurrentLimit(40)
-            .idleMode(IdleMode.kBrake)
-            .inverted(false);
 
+        armConfig
+                .smartCurrentLimit(40)
+                .idleMode(IdleMode.kBrake)
+                .inverted(false);
         intakeArmMotor.configure(
-            armConfig,
-            SparkMax.ResetMode.kResetSafeParameters,
-            SparkMax.PersistMode.kPersistParameters
-        );
+                armConfig,
+                ResetMode.kResetSafeParameters,
+                PersistMode.kPersistParameters);
     }
-    //neo methods (arm)
-    public void setArmSpeed(double speed)
-    {
+
+    // neo methods (arm)
+    public void setArmSpeed(double speed) {
         intakeArmMotor.set(speed);
     }
 
-    public void stop()
-    {
+    public void stop() {
         intakeArmMotor.stopMotor();
     }
-    //kraken methods (flywheel)
-    public void setWheelSpeedPercentage(double speed)
-    {
+
+    // kraken methods (flywheel)
+    public void setWheelSpeedPercentage(double speed) {
         intakeWheelMotor.setControl(percentageSpeed.withOutput(speed));
     }
 
-    public void stopWheel()
-    {
+    public void stopWheel() {
         intakeWheelMotor.setControl(percentageSpeed.withOutput(0));
     }
 }
-
-
 
 // kraken for rollers and neo for up and down

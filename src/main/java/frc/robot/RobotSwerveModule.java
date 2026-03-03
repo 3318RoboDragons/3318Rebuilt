@@ -32,8 +32,7 @@ public class RobotSwerveModule {
 
     private SparkClosedLoopController angleClosedLoopController;
 
-    public RobotSwerveModule(int driveMotorCANID, int swerveMotorCANID, int CANCoderID)
-    {
+    public RobotSwerveModule(int driveMotorCANID, int swerveMotorCANID, int CANCoderID) {
         this.driveMotorCANID = driveMotorCANID;
         this.swerveMotorCANID = swerveMotorCANID;
         this.CANCoderID = CANCoderID;
@@ -47,49 +46,40 @@ public class RobotSwerveModule {
         resetToAbsolute();
     }
 
-    public void resetToAbsolute()
-    {
-        double absolutePosition = absoluteEncoder.getAbsolutePosition().getValueAsDouble() * 2 * Math.PI - angleOffset.getRotations();
+    public void resetToAbsolute() {
+        double absolutePosition = absoluteEncoder.getAbsolutePosition().getValueAsDouble() * 2 * Math.PI
+                - angleOffset.getRotations();
         swerveRelativeEncoder.setPosition(absolutePosition);
     }
 
-    public SwerveModuleState getState()
-    {
+    public SwerveModuleState getState() {
         return new SwerveModuleState(
-            RPM2MPS( driveRelativeEncoder.getVelocity() ),
-            new Rotation2d(ROT2RAD(swerveRelativeEncoder.getPosition()))
-        );
+                RPM2MPS(driveRelativeEncoder.getVelocity()),
+                new Rotation2d(ROT2RAD(swerveRelativeEncoder.getPosition())));
     }
-    
-    public void setDesiredState(SwerveModuleState newState)
-    {
+
+    public void setDesiredState(SwerveModuleState newState) {
         newState.optimize(new Rotation2d(ROT2RAD(swerveRelativeEncoder.getPosition())));
 
         driveMotor.set(newState.speedMetersPerSecond / maxLinearSpeed);
         angleClosedLoopController.setSetpoint(newState.angle.getRotations(), ControlType.kPosition);
     }
 
-    public SwerveModulePosition getModulePosition()
-    {
+    public SwerveModulePosition getModulePosition() {
         return new SwerveModulePosition(
-            ROT2MET( driveRelativeEncoder.getPosition()),
-            new Rotation2d(ROT2RAD(swerveRelativeEncoder.getPosition()))
-        );
+                ROT2MET(driveRelativeEncoder.getPosition()),
+                new Rotation2d(ROT2RAD(swerveRelativeEncoder.getPosition())));
     }
 
-
-    private double ROT2MET(double rotations)
-    {
+    private double ROT2MET(double rotations) {
         return rotations * 2 * Math.PI * wheelRadiusMeters;
     }
 
-    private double RPM2MPS(double RPM)
-    {
+    private double RPM2MPS(double RPM) {
         return RPM * Math.PI * wheelRadiusMeters / 30.0;
     }
 
-    private double ROT2RAD(double rotations)
-    {
+    private double ROT2RAD(double rotations) {
         return rotations * 2 * Math.PI;
     }
 }

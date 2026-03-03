@@ -8,7 +8,6 @@ import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Climber;
 import frc.robot.Commands.SpinClimbMotor;
-import frc.robot.subsystems.Intake;
 import frc.robot.Commands.SpinIntakeArmMotor;
 import frc.robot.Commands.SpinIntakeWheelMotor;
 
@@ -17,26 +16,23 @@ import frc.robot.Commands.SpinIntakeWheelMotor;
 public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
 
-    
-	// private final int translationAxis = XboxController.Axis.kLeftY.value;
-	// private final int strafeAxis = XboxController.Axis.kLeftX.value;
- 	// private final int rotationAxis = XboxController.Axis.kRightX.value ;
+    // private final int translationAxis = XboxController.Axis.kLeftY.value;
+    // private final int strafeAxis = XboxController.Axis.kLeftX.value;
+    // private final int rotationAxis = XboxController.Axis.kRightX.value ;
 
-  	// private final SlewRateLimiter translationLimiter = new SlewRateLimiter(5.0);
-  	// private final SlewRateLimiter strafeLimiter = new SlewRateLimiter(5.0);
-  	// private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(5.0);
+    // private final SlewRateLimiter translationLimiter = new SlewRateLimiter(5.0);
+    // private final SlewRateLimiter strafeLimiter = new SlewRateLimiter(5.0);
+    // private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(5.0);
     // private final SlewRateLimiter shooterLimiter = new SlewRateLimiter(1.0);
-    
+
     private final Climber climberSubsystem = new Climber();
     private final Intake intakeSubsystem = new Intake();
 
-    public RobotContainer()
-    {
+    public RobotContainer() {
         configureControllerButtons();
     }
 
-    public void configureControllerButtons()
-    {
+    public void configureControllerButtons() {
         driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
         driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
 

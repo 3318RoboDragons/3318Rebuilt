@@ -1,9 +1,9 @@
 package frc.robot.Commands;
 
-import edu.wpi.first.wpilibj2.command.CommandBase;
+import edu.wpi.first.wpilibj2.command;
 import frc.robot.subsystems.Intake;
 
-public class SpinIntakeWheelMotor extends CommandBase {
+public class SpinIntakeWheelMotor extends Command {
 
     private final Intake intakeSubsystem;
     private final double speed;
@@ -15,20 +15,17 @@ public class SpinIntakeWheelMotor extends CommandBase {
     }
 
     @Override
-    public void execute() 
-    {
+    public void execute() {
         intakeSubsystem.setWheelSpeedPercentage(speed);
     }
 
     @Override
-    public void end(boolean interrupted) 
-    {
+    public void end(boolean interrupted) {
         intakeSubsystem.stopWheel();
     }
 
     @Override
-    public boolean isFinished() 
-    {
+    public boolean isFinished() {
         return false;
     }
 }
