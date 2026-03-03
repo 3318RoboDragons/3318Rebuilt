@@ -18,7 +18,7 @@ import edu.wpi.first.wpilibj2.command.Commands;
 // 1 kraken
 
 
-public class climber extends SubsystemBase {
+public class Climber extends SubsystemBase {
     public final double speed = 1;
     public static final TalonFX motor = new TalonFX(0); 
     
@@ -27,28 +27,28 @@ public class climber extends SubsystemBase {
     public Command extendClimber()
     {
         return Commands.startEnd(
-            () -> climber.set(-1 * speed),
-            () -> climber.set(0),
+            () -> Climber.set(-1 * speed),
+            () -> Climber.set(0),
             this
         );
     }
     public Command retractClimber()
     {
         return Commands.startEnd(
-            () -> climber.set(1 * speed),
-            () -> climber.set(0),
+            () -> Climber.set(1 * speed),
+            () -> Climber.set(0),
             this
         );
     }
     public Command stop()
     {
-        return Commands.runOnce(() -> climber.set(0), this);
+        return Commands.runOnce(() -> Climber.set(0), this);
     }
     public Command resetClimber()
     {
         return Commands.startEnd(
-            () -> climber.set(speed), 
-            () -> climber.set(0), 
+            () -> Climber.set(speed), 
+            () -> Climber.set(0), 
             this
         );
     }
