@@ -6,10 +6,15 @@ import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.subsystems.Intake;
-import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.Climber;
+import frc.robot.Commands.SpinClimbMotor;
+import frc.robot.subsystems.Intake;
+import frc.robot.Commands.SpinIntakeArmMotor;
+import frc.robot.Commands.SpinIntakeWheelMotor;
+
+//import frc.robot.subsystems.Shooter;
 
 public class RobotContainer {
-    private static RobotContainer m_robotContainer = new RobotContainer();
     public final CommandXboxController driver = new CommandXboxController(0);
 
     
@@ -20,10 +25,10 @@ public class RobotContainer {
   	// private final SlewRateLimiter translationLimiter = new SlewRateLimiter(5.0);
   	// private final SlewRateLimiter strafeLimiter = new SlewRateLimiter(5.0);
   	// private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(5.0);
-    private final SlewRateLimiter shooterLimiter = new SlewRateLimiter(1.0);
+    // private final SlewRateLimiter shooterLimiter = new SlewRateLimiter(1.0);
     
-    private final Intake intakeSubsystemInstance = new Intake();
-    private final Shooter shooterSubsystemInstance = new Shooter();
+    private final Climber climberSubsystem = new Climber();
+    private final Intake intakeSubsystem = new Intake();
 
     public RobotContainer()
     {
@@ -32,26 +37,13 @@ public class RobotContainer {
 
     public void configureControllerButtons()
     {
-        //Controller Buttons Config
-        final Trigger intakeTrigger = driver.a();
-        final Trigger outtakeTrigger = driver.b();
+        driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
+        driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
 
-        //Intake Controller
-        intakeTrigger.onTrue(intakeSubsystemInstance.intakeFuel());
-        outtakeTrigger.onTrue(intakeSubsystemInstance.OuttakeFuel());
+        driver.x().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, 0.5));
+        driver.y().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, -0.5));
 
-        //Test Shooter Control
-        double shooterInput = shooterLimiter.calculate(MathUtil.applyDeadband(-driver.getRightY(), 0.08));
-        shooterSubsystemInstance.setDefaultCommand(
-            new RunCommand(
-                () -> shooterSubsystemInstance.setPercent(shooterInput),
-                shooterSubsystemInstance
-            )
-        );
+        driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
     }
-
-    public static RobotContainer getInstance() {
-    	return m_robotContainer;
-  	}
 
 }
