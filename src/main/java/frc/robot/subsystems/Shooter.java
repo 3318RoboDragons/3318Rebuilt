@@ -1,6 +1,5 @@
 package frc.robot.subsystems;
 
-import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -9,16 +8,31 @@ import frc.robot.Constants;
 public class Shooter extends SubsystemBase {
     private final TalonFX rightShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_KRAKEN_ID);
     private final TalonFX leftShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_KRAKEN_ID);
-    private final DutyCycleOut shooterMotorDutyRequest = new DutyCycleOut(0);
+    private final VelocityTorqueCurrentFOC shooterVelocityRequest = new VelocityTorqueCurrentFOC(0);
+
+    public Shooter() {
+        TalonFXConfiguration shooterConfig = new TalonFXConfiguration();
+
+        shooterConfig.Slot0.kP = 0.12;
+        shooterConfig.Slot0.kI = 0.0;
+        shooterConfig.Slot0.kD = 0.0;
+
+        shooterConfig.Slot0.kV = 0.12;
+        shooterConfig.Slot0.kS = 0.2;
+        shooterConfig.Slot0.kA = 0.0;
+
+        rightShooterMotor.getConfigurator().apply(config);
+        leftShooterMotor.getConfigurator().apply(config);
+    }
 
     public void setPercent(double speed) {
-        rightShooterMotor.setControl(shooterMotorDutyRequest.withOutput(speed));
-        leftShooterMotor.setControl(shooterMotorDutyRequest.withOutput(speed));
+        rightShooterMotor.setControl(shooterVelocityRequest(speed));
+        leftShooterMotor.setControl(shooterVelocityRequest(speed));
     }
 
     public void stop() {
-        rightShooterMotor.setControl(shooterMotorDutyRequest.withOutput(0));
-        leftShooterMotor.setControl(shooterMotorDutyRequest.withOutput(0));
+        rightShooterMotor.setControl(shooterVelocityRequest(0));
+        leftShooterMotor.setControl(shooterVelocityRequest(0));
     }
 
     /**
@@ -67,6 +81,11 @@ public class Shooter extends SubsystemBase {
      */
     private double inch2met(double inches) {
         return inches * 2.54 / 100.0;
+    }
+
+    //Congerts RPM to RPS
+    private double RPM2RPS(double RPM) {
+        return RPM / 2.0;
     }
 }
 

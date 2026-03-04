@@ -8,6 +8,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.photonvision.PhotonCamera;
 import frc.robot.subsystems.Hopper;
 
 /**
@@ -22,6 +23,7 @@ public class Robot extends TimedRobot {
   private final SendableChooser<String> m_chooser = new SendableChooser<>();
   private RobotContainer robotContainer;
   private Hopper hopper = new Hopper();
+  private PhotonCamera camera;
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -36,7 +38,8 @@ public class Robot extends TimedRobot {
   @Override
   public void robotInit() 
   {
-     robotContainer = new RobotContainer();
+    robotContainer = new RobotContainer();
+    camera = robotContainer.getCamera();
   }
   /**
    * This function is called every 20 ms, no matter the mode. Use this for items like diagnostics
@@ -87,6 +90,9 @@ public class Robot extends TimedRobot {
   /** This function is called once when teleop is enabled. */
   @Override
   public void teleopInit() {
+    if (autonomousCommand != null) {
+      autonomousCommand.cancel();
+    }
     hopper.setHopperSpeed(0.8);
   }
 
@@ -97,7 +103,7 @@ public class Robot extends TimedRobot {
   /** This function is called once when the robot is disabled. */
   @Override
   public void disabledInit() {
-    hopper.setHopperSpeed(0);
+    
   }
 
   /** This function is called periodically when disabled. */

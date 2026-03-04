@@ -18,6 +18,8 @@ import edu.wpi.first.wpilibj.SPI;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.RobotSwerveModule;
 
+import frc.robot.Constants;
+
 public class Swerve extends SubsystemBase {
     private final Translation2d m_frontLeftModuleLocation = new Translation2d(-1, 2);
     private final Translation2d m_frontRightModuleLocation = new Translation2d(1, 2);
@@ -33,10 +35,22 @@ public class Swerve extends SubsystemBase {
     private SwerveDrivePoseEstimator m_PoseEstimator;
     private static ADXRS450_Gyro gyro = new ADXRS450_Gyro(SPI.Port.kOnboardCS0);
 
-    private RobotSwerveModule frontLeftSwerveMod = new RobotSwerveModule(0, 0, 0);
-    private RobotSwerveModule frontRightSwerveMod = new RobotSwerveModule(0, 0, 0);
-    private RobotSwerveModule backLeftSwerveMod = new RobotSwerveModule(0, 0, 0);
-    private RobotSwerveModule backRightSwerveMod = new RobotSwerveModule(0, 0, 0);
+    private RobotSwerveModule frontLeftSwerveMod = new RobotSwerveModule(
+        Constants.FRONT_LEFT_DRIVE, 
+        Constants.FRONT_LEFT_STEER, 
+        Constants.FRONT_LEFT_CANCODER);
+    private RobotSwerveModule frontRightSwerveMod = new RobotSwerveModule(
+        Constants.FRONT_RIGHT_DRIVE, 
+        Constants.FRONT_RIGHT_STEER , 
+        Constants.FRONT_RIGHT_CANCODER);
+    private RobotSwerveModule backLeftSwerveMod = new RobotSwerveModule(
+        Constants.BACK_LEFT_DRIVE, 
+        Constants.BACK_LEFT_STEER , 
+        Constants.BACK_LEFT_CANCODER);
+    private RobotSwerveModule backRightSwerveMod = new RobotSwerveModule(
+        Constants.BACK_RIGHT_DRIVE, 
+        Constants.BACK_RIGHT_STEER , 
+        Constants.BACK_RIGHT_CANCODER);
     private RobotSwerveModule[] swerveModules = {
             frontLeftSwerveMod,
             frontRightSwerveMod,

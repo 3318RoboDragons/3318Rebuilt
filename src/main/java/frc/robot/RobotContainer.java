@@ -5,6 +5,7 @@ import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
+import org.photonvision.PhotonCamera;
 
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Climber;
@@ -37,13 +38,10 @@ public class RobotContainer {
     private final Shooter shooterSubsystem = new Shooter();
     private final Swerve swerveSubsystem = new Swerve();
 
+    private final PhotonCamera camera = new PhotonCamera("Camera");
     private HomeIntakeArm homeIntakeArm;
 
     public RobotContainer() {
-        //zero the arm at 'up' position
-        homeIntakeArm = new HomeIntakeArm(intakeSubsystem);
-        homeIntakeArm.schedule(); //maybe put this in autonomousInit
-
         configureControllerButtons();
     }
 
@@ -52,9 +50,11 @@ public class RobotContainer {
         driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
 
         driver.x().onTrue(new MoveIntakeArmMotor(intakeSubsystem));
+        driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
 
         driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
         driver.rightBumper().toggleOnTrue(new SpinFeederMotor(feederSubsystem, 0.8));
+
 
         // IMPORTANT - BELOW IS UNTESTED, PROP THE ROBOT UP AND TEST IT TO MAKE SURE
         // THAT IT WONT DRIVE INTO A WALL OR PERSON OUT OF CONTROL
@@ -69,9 +69,11 @@ public class RobotContainer {
         // }
     }
 
-    //if we want to schedule the home arm command in robot.java, then use this
+    public PhotonCamera getCamera() {
+        return camera;
+    }
+
     public HomeIntakeArm getHomeIntakeArm() {
         return homeIntakeArm;
     }
-
 }
