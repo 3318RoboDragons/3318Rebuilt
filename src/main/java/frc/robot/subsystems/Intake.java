@@ -18,8 +18,22 @@ public class Intake extends SubsystemBase {
     private final TalonFX intakeWheelMotor;
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
+    private final RelativeEncoder encoder;
+    private final SparkPIDController pidController;
+    private static final double ARM_UP_POS = 0.0; //define home rotation
+    private static final double ARM_DOWN_POS = 1.0; //define down position
+
+
     public Intake() {
         intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_ID, MotorType.kBrushless); // neo
+        encoder = intakeArmMotor.getEncoder();
+        pidController = intakeArmMotor.getPIDController();
+
+        //these need tuning
+        pid.setP(0.2);
+        pid.setI(0);
+        pid.setD(0);
+
         intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID); // kraken
         SparkMaxConfig armConfig = new SparkMaxConfig();
 
@@ -40,6 +54,27 @@ public class Intake extends SubsystemBase {
 
     public void stop() {
         intakeArmMotor.stopMotor();
+    }
+
+    public boolean isArmUp(){
+        double pos = encoder.getPosition();
+        return pos >= ARM_UP_POS - 0.05 && pos <= ARM_UP_POS + 0.05;
+    }
+
+    public double getArmUpPos(){
+        return ARM_UP_POS;
+    }
+
+    public double getArmDownPos(){
+        return ARM_DOWN_POS;
+    }
+
+    public RelativeEncoder getEncoder(){
+        return encoder;
+    }
+
+    public SparkPIDController getPIDController(){
+        return pidController;
     }
 
     // kraken methods (flywheel)

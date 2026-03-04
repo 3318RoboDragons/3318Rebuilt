@@ -37,7 +37,13 @@ public class RobotContainer {
     private final Shooter shooterSubsystem = new Shooter();
     private final Swerve swerveSubsystem = new Swerve();
 
+    private HomeIntakeArm homeIntakeArm;
+
     public RobotContainer() {
+        //zero the arm at 'up' position
+        homeIntakeArm = new HomeIntakeArm(intakeSubsystem);
+        homeIntakeArm.schedule(); //maybe put this in autonomousInit
+
         configureControllerButtons();
     }
 
@@ -45,8 +51,7 @@ public class RobotContainer {
         driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
         driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
 
-        driver.x().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, 0.5));
-        driver.y().whileTrue(new SpinIntakeArmMotor(intakeSubsystem, -0.5));
+        driver.x().onTrue(new MoveIntakeArmMotor(intakeSubsystem));
 
         driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
         driver.rightBumper().toggleOnTrue(new SpinFeederMotor(feederSubsystem, 0.8));
@@ -62,6 +67,11 @@ public class RobotContainer {
         // {
         //     swerveSubsystem.drive(driver.getLeftX(), driver.getLeftY(), driver.getRightX());
         // }
+    }
+
+    //if we want to schedule the home arm command in robot.java, then use this
+    public HomeIntakeArm getHomeIntakeArm() {
+        return homeIntakeArm;
     }
 
 }

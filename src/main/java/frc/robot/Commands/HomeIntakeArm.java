@@ -1,0 +1,36 @@
+package frc.robot.Commands;
+
+import frc.robot.subsystems.Intake;
+import edu.wpi.first.wpilibj2.command;
+
+public class HomeIntakeArm extends Command {
+    private final Intake intakeSubsystem;
+    private final SparkPIDController pidController;  
+    private final RelativeEncoder encoder;  
+
+    public HomeIntakeArm(Intake intakeSubsystem) {
+        this.intakeSubsystem = intakeSubsystem;
+        this.pidController = intakeSubsystem.getPIDController();
+        this.encoder = intakeSubsystem.getEncoder();
+
+        addRequirements(intakeSubsystem);
+    }
+
+    @Override
+    public void execute() {
+        //start moving to the up (home) position
+        pidController.setReference(intakeSubsystem.getArmUpPos(), ControlType.kPosition);    
+    }
+
+    @Override
+    public boolean isFinished() {
+        //continuously check if it has reached the up position (fault tolerance of 0.05)
+        return Math.abs(encoder.getPosition() - intakeSubsystem.getArmUpPos()) < 0.05;
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        //once isFinished returns true, home it.
+        encoder.setPosition(0);
+    }
+}
