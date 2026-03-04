@@ -10,6 +10,7 @@ import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.Swerve;
 
 import frc.robot.Commands.SpinClimbMotor;
 import frc.robot.Commands.SpinIntakeArmMotor;
@@ -34,6 +35,7 @@ public class RobotContainer {
     private final Intake intakeSubsystem = new Intake();
     private final Feeder feederSubsystem = new Feeder();
     private final Shooter shooterSubsystem = new Shooter();
+    private final Swerve swerveSubsystem = new Swerve();
 
     public RobotContainer() {
         configureControllerButtons();
@@ -48,6 +50,18 @@ public class RobotContainer {
 
         driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
         driver.rightBumper().toggleOnTrue(new SpinFeederMotor(feederSubsystem, 0.8));
+
+        // IMPORTANT - BELOW IS UNTESTED, PROP THE ROBOT UP AND TEST IT TO MAKE SURE
+        // THAT IT WONT DRIVE INTO A WALL OR PERSON OUT OF CONTROL
+
+        // if(false) //ADD PROPER TRIGGER FOR SHOOTING 
+        // {
+        //     swerveSubsystem.driveFaceHub(driver.getLeftX(),driver.getLeftY());
+        // }
+        // else
+        // {
+        //     swerveSubsystem.drive(driver.getLeftX(), driver.getLeftY(), driver.getRightX());
+        // }
     }
 
 }

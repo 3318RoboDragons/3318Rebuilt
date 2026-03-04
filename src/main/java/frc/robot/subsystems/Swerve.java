@@ -2,6 +2,8 @@ package frc.robot.subsystems;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
 import edu.wpi.first.math.estimator.SwerveDrivePoseEstimator;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
@@ -42,7 +44,8 @@ public class Swerve extends SubsystemBase {
             backRightSwerveMod
     };
 
-    private final double maxLinearSpeed = 4.5;
+    private double maxLinearSpeed = 4.5;
+    private PIDController headingPidController = new PIDController(0.1, 0, 0.05);
 
     public Swerve() {
         gyro.calibrate();
@@ -87,6 +90,7 @@ public class Swerve extends SubsystemBase {
      * @param rotationControllerInput    RightX Controller Input: controls rotation
      */
     public void drive(double strafeControllerInput, double translationControllerInput, double rotationControllerInput) {
+        maxLinearSpeed = 4.5;
         ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
                 strafeControllerInput,
                 translationControllerInput,
@@ -102,6 +106,66 @@ public class Swerve extends SubsystemBase {
         backLeftSwerveMod.setDesiredState(swerveModuleStates[2]);
         backRightSwerveMod.setDesiredState(swerveModuleStates[3]);
     }
+
+    //Im unsure how position data with camera is going to work, so that will be handled else where
+    public void driveFaceHub(double strafeControllerInput, double translationControllerInput)
+    {
+        maxLinearSpeed = 2;
+        double targetHeading = getFieldHeadingToHub(); // rads
+        headingPidController.setSetpoint(targetHeading);
+        double clampedRotationalInput = MathUtil.clamp(
+            headingPidController.calculate(getConstrainedGyroAngleInRadians()),
+            -1,
+        1
+        ); // only would act weird if you are behind hub
+
+        ChassisSpeeds speeds = ChassisSpeeds.fromFieldRelativeSpeeds(
+                strafeControllerInput,
+                translationControllerInput,
+                clampedRotationalInput,
+                getHeading());
+
+        SwerveModuleState[] swerveModuleStates = m_Kinematics.toSwerveModuleStates(speeds);
+
+        SwerveDriveKinematics.desaturateWheelSpeeds(swerveModuleStates, maxLinearSpeed);
+
+        frontLeftSwerveMod.setDesiredState(swerveModuleStates[0]);
+        frontRightSwerveMod.setDesiredState(swerveModuleStates[1]);
+        backLeftSwerveMod.setDesiredState(swerveModuleStates[2]);
+        backRightSwerveMod.setDesiredState(swerveModuleStates[3]);
+    }
+    
+    private double getConstrainedGyroAngleInRadians()
+    {
+        double currentAngle = gyro.getAngle();
+        int rotations = (int)(currentAngle / 360);
+        double constrainedAngle = currentAngle - rotations * 360;
+        return constrainedAngle;
+    }
+
+    //Returns radians
+    // GYRO POSITIVE IS CCW
+    public double getFieldHeadingToHub()
+    {
+        double hubXCord = 1;
+        double hubYCord = 2; //meters
+
+        double robotXCord = m_PoseEstimator.getEstimatedPosition().getX();
+        double robotYCord = m_PoseEstimator.getEstimatedPosition().getY();
+
+        double deltaX = hubXCord- robotXCord;
+        double deltaY = hubYCord - robotYCord;
+
+        double offsetToVertical = -1 * Math.PI / 2.0;
+
+        if(deltaX == 0 ) return Math.PI / 2;
+        else
+        {
+            double angleInRads = Math.atan(deltaY/deltaX);
+            return deltaX < 0 ?  angleInRads + Math.PI +offsetToVertical: angleInRads+offsetToVertical; //accounts for domain restriction on arctan
+        }
+    }
+
 
     /**
      * 
