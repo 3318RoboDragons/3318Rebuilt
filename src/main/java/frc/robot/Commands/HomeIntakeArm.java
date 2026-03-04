@@ -1,7 +1,7 @@
 package frc.robot.Commands;
 
 import frc.robot.subsystems.Intake;
-import edu.wpi.first.wpilibj2.command;
+import edu.wpi.first.wpilibj2.command.Command;
 
 public class HomeIntakeArm extends Command {
     private final Intake intakeSubsystem;

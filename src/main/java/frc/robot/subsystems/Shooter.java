@@ -25,7 +25,7 @@ public class Shooter extends SubsystemBase {
         leftShooterMotor.getConfigurator().apply(config);
     }
 
-    public void setPercent(double speed) {
+    public void setShooterSpeed(double speed) { //SPEED IN RPS
         rightShooterMotor.setControl(shooterVelocityRequest(speed));
         leftShooterMotor.setControl(shooterVelocityRequest(speed));
     }
@@ -47,7 +47,7 @@ public class Shooter extends SubsystemBase {
     private double getTheoreticalRPM(double deltaDistance) {
         final double distanceOffset = 0.0; // Increase to aim further than middle of hub
         final double hoodAngleRadians = deg2rad(65); // from horizontal
-        final double deltaHeight = inch2met(72) - inch2met(16);
+        final double deltaHeight = inch2met(Constants.HUB_HEIGHT) - inch2met(16);
         final double g = 9.81;
         final double flyWheelRadius = inch2met(4);
 
@@ -86,6 +86,21 @@ public class Shooter extends SubsystemBase {
     //Congerts RPM to RPS
     private double RPM2RPS(double RPM) {
         return RPM / 2.0;
+    }
+
+    public boolean isAtSpeed(double targetRPS) {
+        double leftRPS  = Math.abs(getLeftRPS());
+        double rightRPS = Math.abs(getRightRPS());
+        return Math.abs(leftRPS  - targetRPS) <= 1.5
+            && Math.abs(rightRPS - targetRPS) <= 1.5;
+    }
+
+    public double getLeftRPS() {
+        return leftShooterMotor.getVelocity().getValueAsDouble();
+    }
+
+    public double getRightRPS() {
+        return rightShooterMotor.getVelocity().getValueAsDouble();
     }
 }
 

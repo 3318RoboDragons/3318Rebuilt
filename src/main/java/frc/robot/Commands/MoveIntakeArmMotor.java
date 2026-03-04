@@ -1,7 +1,7 @@
 package frc.robot.Commands;
 
 import frc.robot.subsystems.Intake;
-import edu.wpi.first.wpilibj2.command;
+import edu.wpi.first.wpilibj2.command.Command;
 
 public class MoveIntakeArmMotor extends Command {
     private final Intake intakeSubsystem;
@@ -48,5 +48,7 @@ public class MoveIntakeArmMotor extends Command {
     public void end(boolean interrupted) {
         //After it moves to the right position
         System.out.println("Finished moving intake arm to " + (armWasUp?"down position.":"up position."));
+        intakeSubsystem.stop();
+        intakeSubsystem.stopWheel();
     }
 }
