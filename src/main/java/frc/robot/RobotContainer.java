@@ -12,11 +12,16 @@ import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Swerve;
+import frc.robot.subsystems.Hopper;
 
 import frc.robot.Commands.SpinClimbMotor;
-import frc.robot.Commands.SpinIntakeArmMotor;
+//import frc.robot.Commands.SpinIntakeArmMotor; Not Used
 import frc.robot.Commands.SpinIntakeWheelMotor;
 import frc.robot.Commands.SpinFeederMotor;
+import frc.robot.Commands.SpinHopperMotor;
+import frc.robot.Commands.AlignNShoot;
+import frc.robot.Commands.MoveIntakeArmMotor;
+import frc.robot.Commands.HomeIntakeArm;
 
 //import frc.robot.subsystems.Shooter;
 
@@ -37,12 +42,15 @@ public class RobotContainer {
     private final Feeder feederSubsystem = new Feeder();
     private final Shooter shooterSubsystem = new Shooter();
     private final Swerve swerveSubsystem = new Swerve();
+    private final Hopper hopperSubsystem = new Hopper();
 
     private final PhotonCamera camera = new PhotonCamera("Camera");
     private HomeIntakeArm homeIntakeArm;
 
     public RobotContainer() {
         configureControllerButtons();
+        new HomeIntakeArm(intakeSubsystem);
+        hopperSubsystem.setDefaultCommand(new SpinHopperMotor(hopperSubsystem, 0.3));
     }
 
     public void configureControllerButtons() {
@@ -53,7 +61,14 @@ public class RobotContainer {
         driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
 
         driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
-        driver.rightBumper().toggleOnTrue(new SpinFeederMotor(feederSubsystem, 0.8));
+        driver.rightBumper().toggleOnTrue(new AlignAndShootCommand(
+            swerveSubsystem,
+            shooterSubsystem,
+            feederSubsystem,
+            hopperSubsystem,
+            camera
+        ))
+
 
 
         // IMPORTANT - BELOW IS UNTESTED, PROP THE ROBOT UP AND TEST IT TO MAKE SURE

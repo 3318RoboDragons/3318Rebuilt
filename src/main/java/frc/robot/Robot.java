@@ -9,7 +9,6 @@ import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import org.photonvision.PhotonCamera;
-import frc.robot.subsystems.Hopper;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -22,7 +21,6 @@ public class Robot extends TimedRobot {
   private String m_autoSelected;
   private final SendableChooser<String> m_chooser = new SendableChooser<>();
   private RobotContainer robotContainer;
-  private Hopper hopper = new Hopper();
   private PhotonCamera camera;
 
   /**
@@ -68,7 +66,6 @@ public class Robot extends TimedRobot {
     m_autoSelected = m_chooser.getSelected();
     // m_autoSelected = SmartDashboard.getString("Auto Selector", kDefaultAuto);
     System.out.println("Auto selected: " + m_autoSelected);
-    hopper.setHopperSpeed(0.8);
   }
 
   /** This function is called periodically during autonomous. */
@@ -93,7 +90,6 @@ public class Robot extends TimedRobot {
     if (autonomousCommand != null) {
       autonomousCommand.cancel();
     }
-    hopper.setHopperSpeed(0.8);
   }
 
   /** This function is called periodically during operator control. */

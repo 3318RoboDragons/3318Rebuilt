@@ -3,44 +3,53 @@ package frc.robot.Commands;
 import frc.robot.subsystems.Swerve;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Hopper;
+
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.DriverStation;
 import frc.Robot.Constants;
 
 //for when we get camera figured out
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
 import org.photonvision.PhotonCamera;
 import org.photonvision.targeting.PhotonTrackedTarget;
 import org.photonvision.targeting.PhotonPipelineResult;
 
-public class AlignNShoot {
+public class AlignNShoot extends Command{
     private final Swerve swerve;
     private final Shooter shooter;
     private final Feeder feeder;
+    private final Hopper hopper;
 
     private final PhotonCamera camera;
 
     private final double initialSpeed = 60;
+    private double smoothedDistance = -1;
+    private final double alpha = 0.3;
+
+    Timer timer = new Timer();
     
     private enum State {
         SPIN_UP,  // wait for shooter wheels to reach speed
-        ALIGN,    // rotate toward vision target
         CLEAR,    // brief reverse pulse on feeder
-        FEED,     // push game piece into shooter
-        DONE      // command is finished
+        ALIGN,    // rotate toward vision target
+        FIRE
     }
     private State state;
 
-    public AlignNShoot(Swerve swerve, Shooter shooter, Feeder feeder, PhotonCamera camera) {
+    public AlignNShoot(Swerve swerve, Shooter shooter, Feeder feeder, Hopper hopper, PhotonCamera camera) {
         this.swerve = swerve;
         this.shooter = shooter;
         this.feeder = feeder;
+        this.hopper = hopper;
         this.camera = camera;
-        addRequirements(swerve, shooter, feeder);
+        addRequirements(swerve, shooter, feeder, hopper);
     }
 
     @Override
     public void initialize() {
+        timer.stop();
+        timer.reset();
         state = State.SPIN_UP;
         shooter.setShooterSpeed(initialSpeed);
     }
@@ -50,17 +59,32 @@ public class AlignNShoot {
         switch (state){
             case SPIN_UP: {
                 if (shooter.isAtSpeed(initialSpeed)) {
+                    timer.stop();
+                    timer.reset();
+                    timer.start();
+                    state = State.CLEAR;
+                }
+                break;
+            }
+            case CLEAR: {
+                feeder.setFeederSpeed(-0.25);
+                if(timer.hasElapsed(0.15)){
+                    feeder.stop();
                     state = State.ALIGN;
                 }
                 break;
             }
             case ALIGN: {
                 //rotate to face hub
-                shooter.driveFaceHub(0,0,0); 
+                swerve.driveFaceHub(0,0); 
 
                 //get distance from target and set shooter speed
                 PhotonPipelineResult result = camera.getLatestResult();
                 int[] hubTags = getAllianceHubTagIds();
+                if (hubTags == null) {
+                    //tell driver station bad
+                    break;
+                }
                 PhotonTrackedTarget hubTarget = null;
                 double bestArea = 0;
                 if (result.hasTargets()) {
@@ -71,18 +95,64 @@ public class AlignNShoot {
                         }
                     }
                 }
+                if (hubTarget == null) {
+                    this.cancel();
+                    return;
+                }
+
+                double distance = 0;
+                double speed = 0;
                 if (hubTarget != null) {
-                    double targetPitch = Shooter.deg2rad(hubTarget.getPitch);
-                    double distance = (Constants.HUB_HEIGHT - Constants.CAMERA_HEIGHT) / Math.tan(targetPitch);
-                    shooter.setSpeed(shooter.RPM2RPS(shooter.getTheoreticalRPM(distance))); //theoretical
+                    double targetPitch = Math.toRadians(hubTarget.getPitch());
+                    if (Math.abs(targetPitch) > 0.003) {
+                        distance = (shooter.inch2met(Constants.HUB_HEIGHT) - shooter.inch2met(Constants.CAMERA_HEIGHT)) / Math.tan(targetPitch);
+                    }
+
+                    if (smoothedDistance < 0) smoothedDistance = distance;
+                    smoothedDistance = alpha * distance + (1 - alpha) * smoothedDistance;
+                    speed = shooter.RPM2RPS(shooter.getTheoreticalRPM(smoothedDistance));
+                    shooter.setSpeed(speed); //theoretical
                 }
                 
-                //if reached target pose and target speed
-                    state = State.CLEAR;
+                //if reached target pose and target speed send signal to dashboard
+                if (shooter.isAtSpeed(speed) && Math.abs(hubTarget.getYaw()) < 2) {
+                    state = State.FIRE;
+                }
                 break;
             }
 
+            case FIRE: {
+                if (!timer.isRunning()){
+                    timer.reset();
+                    timer.start();
+                }
+
+                feeder.setFeederSpeed(Constants.FEED_POWER);
+                hopper.setHopperSpeed(Constants.FEED_POWER);
+                if (timer.hasElapsed(0.75)) {
+                    feeder.setFeederSpeed(0);
+                    hopper.setHopperSpeed(0.3);
+                    state = State.ALIGN;
+                    timer.stop();
+                }
+                break;
+            }
+            
+
         }
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        timer.stop();
+        feeder.stop();
+        shooter.stop();
+        hopper.setHopperSpeed(0.3);
+    }
+
+    @Override
+    public boolean isFinished() {
+        return false;
     }
 
     private boolean isHubTag(int[] hubtags, PhotonTrackedTarget target) {
@@ -90,6 +160,7 @@ public class AlignNShoot {
             if (id == target.getFiducialID()) 
                 return true;
         }
+        return false;
     }
 
     private int[] getAllianceHubTagIds() {

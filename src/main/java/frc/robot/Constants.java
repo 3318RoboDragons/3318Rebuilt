@@ -45,6 +45,7 @@ public final class Constants {
 
     public static final double CAMERA_HEIGHT = 12; //fix 
     public static final double HUB_HEIGHT = 72;
+    public static final double FEED_POWER = 0.8;
 
     // ---- Alliance-specific HUB tag IDs for targeting ----
         // AlignAndShootCommand should ONLY aim at your alliance's HUB tags.

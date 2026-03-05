@@ -60,6 +60,7 @@ public class Swerve extends SubsystemBase {
 
     private double maxLinearSpeed = 4.5;
     private PIDController headingPidController = new PIDController(0.1, 0, 0.05);
+    headingPidController.enableContinuousInput(-Math.PI, Math.PI);
 
     public Swerve() {
         gyro.calibrate();
@@ -154,7 +155,7 @@ public class Swerve extends SubsystemBase {
         double currentAngle = gyro.getAngle();
         int rotations = (int)(currentAngle / 360);
         double constrainedAngle = currentAngle - rotations * 360;
-        return constrainedAngle;
+        return Math.toRadians(constrainedAngle);
     }
 
     //Returns radians
