@@ -2,6 +2,7 @@ package frc.robot;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.filter.SlewRateLimiter;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
@@ -50,7 +51,7 @@ public class RobotContainer {
     public RobotContainer() {
         configureControllerButtons();
         new HomeIntakeArm(intakeSubsystem);
-        hopperSubsystem.setDefaultCommand(new SpinHopperMotor(hopperSubsystem, 0.3));
+        //hopperSubsystem.setDefaultCommand(new SpinHopperMotor(hopperSubsystem, 0.3));
     }
 
     public void configureControllerButtons() {
