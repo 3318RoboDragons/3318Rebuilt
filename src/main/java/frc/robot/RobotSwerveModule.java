@@ -5,9 +5,11 @@ import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 
 
 public class RobotSwerveModule {
@@ -19,6 +21,8 @@ public class RobotSwerveModule {
     private TalonFX swerveMotor;
     private CANcoder absoluteEncoder;
 
+    private String moduleName;
+
     private Rotation2d angleOffset = new Rotation2d(0);
 
     private final double wheelRadiusMeters = 0.1;
@@ -28,15 +32,21 @@ public class RobotSwerveModule {
     private VelocityVoltage velocityRequest = new VelocityVoltage(0);
     private PositionVoltage positionRequest = new PositionVoltage(0);
 
-    public RobotSwerveModule(int driveMotorCANID, int swerveMotorCANID, int CANCoderID) {
+    public RobotSwerveModule(int driveMotorCANID, int swerveMotorCANID, int CANCoderID, String moduleName) {
         this.driveMotorCANID = driveMotorCANID;
         this.swerveMotorCANID = swerveMotorCANID;
         this.CANCoderID = CANCoderID;
         driveMotor = new TalonFX(driveMotorCANID);
         swerveMotor = new TalonFX(swerveMotorCANID);
         absoluteEncoder = new CANcoder(CANCoderID);
+        this.moduleName = moduleName;
         
         resetToAbsolute();
+    }
+
+    public String getName()
+    {
+        return this.moduleName;
     }
 
     public void resetToAbsolute() {
@@ -79,5 +89,19 @@ public class RobotSwerveModule {
 
     private double ROT2RAD(double rotations) {
         return rotations * 2 * Math.PI;
+    }
+
+    public double getCanCoderPosition()
+    {
+        return absoluteEncoder.getAbsolutePosition().getValueAsDouble();
+    }
+
+    public double getSwervePosition()
+    {
+        return swerveMotor.getPosition().getValueAsDouble();
+    }
+    public double getDriveVelocity()
+    {
+        return driveMotor.getVelocity().getValueAsDouble();
     }
 }

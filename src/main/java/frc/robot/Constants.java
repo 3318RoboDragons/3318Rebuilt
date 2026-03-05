@@ -7,6 +7,7 @@ import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 
+
 public final class Constants {
     // CAN Ids
     public static final int CLIMBER_KRAKEN_ID = 20; // fix port numbe
@@ -26,12 +27,11 @@ public final class Constants {
 
     public static final int FRONT_RIGHT_DRIVE    = 1;
     public static final int FRONT_RIGHT_STEER    = 2;
-    public static final int FRONT_RIGHT_CANCODER = 9;
-
-    public static final int BACK_LEFT_DRIVE    = 7;
-    public static final int BACK_LEFT_STEER    = 8;
-    public static final int BACK_LEFT_CANCODER = 12;
-
+    public static final int FRONT_RIGHT_CANCODER = 10;
+    
+    public static final int FRONT_LEFT_DRIVE    = 3;
+    public static final int FRONT_LEFT_STEER    = 4;
+    public static final int FRONT_LEFT_CANCODER = 9;
 
     public static final int BACK_RIGHT_DRIVE    = 5;
     public static final int BACK_RIGHT_STEER    = 6;
