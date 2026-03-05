@@ -1,5 +1,9 @@
 package frc.robot;
 
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.util.Units;
 
@@ -46,6 +50,9 @@ public final class Constants {
     public static final double CAMERA_HEIGHT = 12; //fix 
     public static final double HUB_HEIGHT = 72;
     public static final double FEED_POWER = 0.8;
+
+    public static final Transform3d CAMERAPOSITION = new Transform3d(1, 1, 1, new Rotation3d(1,1,1));
+     public static final AprilTagFieldLayout APRILTAGLAYOUT= AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
     // ---- Alliance-specific HUB tag IDs for targeting ----
         // AlignAndShootCommand should ONLY aim at your alliance's HUB tags.

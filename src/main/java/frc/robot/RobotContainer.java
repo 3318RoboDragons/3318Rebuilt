@@ -5,7 +5,7 @@ import edu.wpi.first.math.filter.SlewRateLimiter;
 import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-// import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonCamera;
 
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Climber;
@@ -44,7 +44,7 @@ public class RobotContainer {
     private final Swerve swerveSubsystem = new Swerve();
     private final Hopper hopperSubsystem = new Hopper();
 
-    // private final PhotonCamera camera = new PhotonCamera("Camera");
+    private static final PhotonCamera camera = new PhotonCamera("Camera");
     private HomeIntakeArm homeIntakeArm;
 
     public RobotContainer() {
@@ -61,13 +61,13 @@ public class RobotContainer {
         driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
 
         driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
-        // driver.rightBumper().toggleOnTrue(new AlignAndShootCommand(
-        //     swerveSubsystem,
-        //     shooterSubsystem,
-        //     feederSubsystem,
-        //     hopperSubsystem,
-        //     camera
-        // ));
+        driver.rightBumper().toggleOnTrue(new AlignNShoot(
+            swerveSubsystem,
+            shooterSubsystem,
+            feederSubsystem,
+            hopperSubsystem,
+            camera
+        ));
 
 
 
@@ -84,9 +84,9 @@ public class RobotContainer {
         // }
     }
 
-    // public PhotonCamera getCamera() {
-    //     return camera;
-    // }
+    public static PhotonCamera getCamera() {
+        return camera;
+    }
 
     public HomeIntakeArm getHomeIntakeArm() {
         return homeIntakeArm;

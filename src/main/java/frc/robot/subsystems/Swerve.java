@@ -1,7 +1,14 @@
 package frc.robot.subsystems;
 
-import com.ctre.phoenix6.swerve.SwerveModule;
-import com.revrobotics.spark.config.SparkMaxConfig;
+import java.util.Optional;
+
+import org.photonvision.EstimatedRobotPose;
+import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.estimation.VisionEstimation;
+import org.photonvision.targeting.serde.PhotonStructSerializable;
+
+import com.ctre.phoenix6.hardware.Pigeon2;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -10,16 +17,15 @@ import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.Kinematics;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.wpilibj.ADXRS450_Gyro;
-import edu.wpi.first.wpilibj.SPI;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import frc.robot.RobotSwerveModule;
 
+import frc.robot.RobotSwerveModule;
 import frc.robot.Constants;
+import frc.robot.Robot;
+import frc.robot.RobotContainer;
 
 public class Swerve extends SubsystemBase {
     private final Translation2d m_frontLeftModuleLocation = new Translation2d(-1, 2);
@@ -34,7 +40,9 @@ public class Swerve extends SubsystemBase {
             m_backRightModuleLocation);
 
     private SwerveDrivePoseEstimator m_PoseEstimator;
-    private static ADXRS450_Gyro gyro = new ADXRS450_Gyro(SPI.Port.kOnboardCS0);
+    private static Pigeon2 gyro = new Pigeon2(Constants.PIGEON);
+
+   
 
     private RobotSwerveModule frontLeftSwerveMod = new RobotSwerveModule(
         Constants.FRONT_LEFT_DRIVE, 
@@ -63,7 +71,6 @@ public class Swerve extends SubsystemBase {
     private PIDController headingPidController = new PIDController(0.1, 0, 0.05);    
 
     public Swerve() {
-        gyro.calibrate();
         headingPidController.enableContinuousInput(-Math.PI, Math.PI);
         m_PoseEstimator = new SwerveDrivePoseEstimator(
                 m_Kinematics,
@@ -152,7 +159,7 @@ public class Swerve extends SubsystemBase {
     
     private double getConstrainedGyroAngleInRadians()
     {
-        double currentAngle = gyro.getAngle();
+        double currentAngle = gyro.getYaw().getValueAsDouble();
         int rotations = (int)(currentAngle / 360);
         double constrainedAngle = currentAngle - rotations * 360;
         return Math.toRadians(constrainedAngle);
@@ -187,11 +194,26 @@ public class Swerve extends SubsystemBase {
      * @return Yaw angle from gyroscope in radians
      */
     public Rotation2d getHeading() {
-        return new Rotation2d(gyro.getAngle() * Math.PI / 180.0);
+        return new Rotation2d(gyro.getYaw().getValueAsDouble() * Math.PI / 180.0);
+    }
+
+    public RobotSwerveModule[] getSwerveModules()
+    {
+        return swerveModules;
     }
 
     @Override
     public void periodic() {
         m_PoseEstimator.update(getHeading(), getModulePositions());
+        
+         
+    }
+
+    public void faceHub()
+    {
+        while(getFieldHeadingToHub()-getHeading().getRadians() > 0.1)
+        {
+            driveFaceHub(0, 0);
+        }
     }
 }
