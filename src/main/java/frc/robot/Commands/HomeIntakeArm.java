@@ -19,13 +19,13 @@ public class HomeIntakeArm extends Command {
     @Override
     public void execute() {
         //start moving to the up (home) position
-        pidController.setReference(intakeSubsystem.getArmUpPos(), ControlType.kPosition);    
+        pidController.setReference(intakeSubsystem.getArmDownPos(), ControlType.kPosition);    
     }
 
     @Override
     public boolean isFinished() {
         //continuously check if it has reached the up position (fault tolerance of 0.05)
-        return Math.abs(encoder.getPosition() - intakeSubsystem.getArmUpPos()) < 0.05;
+        return Math.abs(encoder.getPosition() - intakeSubsystem.getArmDownPos()) < 0.05;
     }
 
     @Override
