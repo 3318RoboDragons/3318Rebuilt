@@ -1,6 +1,7 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
+import com.revrobotics.spark.config.SparkMaxConfig;
 
 import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.controller.PIDController;
@@ -59,12 +60,11 @@ public class Swerve extends SubsystemBase {
     };
 
     private double maxLinearSpeed = 4.5;
-    private PIDController headingPidController = new PIDController(0.1, 0, 0.05);
-    headingPidController.enableContinuousInput(-Math.PI, Math.PI);
+    private PIDController headingPidController = new PIDController(0.1, 0, 0.05);    
 
     public Swerve() {
         gyro.calibrate();
-
+        headingPidController.enableContinuousInput(-Math.PI, Math.PI);
         m_PoseEstimator = new SwerveDrivePoseEstimator(
                 m_Kinematics,
                 getHeading(),

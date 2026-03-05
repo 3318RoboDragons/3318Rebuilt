@@ -1,12 +1,18 @@
 package frc.robot.Commands;
 
 import frc.robot.subsystems.Intake;
+
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkBase.ControlType;
+
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class MoveIntakeArmMotor extends Command {
     private final Intake intakeSubsystem;
-    private final SparkPIDController pidController;  
+    private final SparkClosedLoopController pidController;  
     private final RelativeEncoder encoder;  
+
 
     private boolean armWasUp;
 
@@ -23,10 +29,10 @@ public class MoveIntakeArmMotor extends Command {
         //start moving to the up or down position based on if it's currently up or down
         if (intakeSubsystem.isArmUp()) {
             armWasUp = true;
-            pidController.setReference(intakeSubsystem.getArmDownPos(), ControlType.kPosition);
+            pidController.setSetpoint(intakeSubsystem.getArmDownPos(), ControlType.kPosition);
         } else {
             armWasUp = false;
-            pidController.setReference(intakeSubsystem.getArmUpPos(), ControlType.kPosition);
+            pidController.setSetpoint(intakeSubsystem.getArmUpPos(), ControlType.kPosition);
         }
     }
 

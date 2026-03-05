@@ -1,5 +1,7 @@
 package frc.robot.subsystems;
 
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -12,7 +14,7 @@ public class Shooter extends SubsystemBase {
 
     public Shooter() {
         TalonFXConfiguration shooterConfig = new TalonFXConfiguration();
-
+        
         shooterConfig.Slot0.kP = 0.12;
         shooterConfig.Slot0.kI = 0.0;
         shooterConfig.Slot0.kD = 0.0;
@@ -21,18 +23,18 @@ public class Shooter extends SubsystemBase {
         shooterConfig.Slot0.kS = 0.2;
         shooterConfig.Slot0.kA = 0.0;
 
-        rightShooterMotor.getConfigurator().apply(config);
-        leftShooterMotor.getConfigurator().apply(config);
+        rightShooterMotor.getConfigurator().apply(shooterConfig);
+        leftShooterMotor.getConfigurator().apply(shooterConfig);
     }
 
     public void setShooterSpeed(double speed) { //SPEED IN RPS
-        rightShooterMotor.setControl(shooterVelocityRequest(speed));
-        leftShooterMotor.setControl(shooterVelocityRequest(speed));
+        rightShooterMotor.setControl(shooterVelocityRequest.withVelocity(speed));
+        leftShooterMotor.setControl(shooterVelocityRequest.withVelocity(speed));
     }
 
     public void stop() {
-        rightShooterMotor.setControl(shooterVelocityRequest(0));
-        leftShooterMotor.setControl(shooterVelocityRequest(0));
+        rightShooterMotor.setControl(shooterVelocityRequest.withVelocity(0));
+        leftShooterMotor.setControl(shooterVelocityRequest.withVelocity(0));
     }
 
     /**

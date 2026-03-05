@@ -6,6 +6,8 @@ import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkClosedLoopController;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.DutyCycleOut;
@@ -19,20 +21,21 @@ public class Intake extends SubsystemBase {
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
     private final RelativeEncoder encoder;
-    private final SparkPIDController pidController;
+    private final SparkClosedLoopController pidController;
     private static final double ARM_UP_POS = 0.0; //define home rotation
     private static final double ARM_DOWN_POS = 1.0; //define down position
+    private SparkMaxConfig cSparkMaxConfig = new SparkMaxConfig();
 
 
     public Intake() {
         intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_ID, MotorType.kBrushless); // neo
         encoder = intakeArmMotor.getEncoder();
-        pidController = intakeArmMotor.getPIDController();
+        pidController = intakeArmMotor.getClosedLoopController();
+        
 
         //these need tuning
-        pid.setP(0.2);
-        pid.setI(0);
-        pid.setD(0);
+        cSparkMaxConfig.closedLoop.pid(0.2,0,0);
+        intakeArmMotor.configure(cSparkMaxConfig,ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID); // kraken
         SparkMaxConfig armConfig = new SparkMaxConfig();
@@ -73,7 +76,7 @@ public class Intake extends SubsystemBase {
         return encoder;
     }
 
-    public SparkPIDController getPIDController(){
+    public SparkClosedLoopController getPIDController(){
         return pidController;
     }
 

@@ -1,11 +1,16 @@
 package frc.robot.Commands;
 
 import frc.robot.subsystems.Intake;
+
+import com.revrobotics.RelativeEncoder;
+import com.revrobotics.spark.SparkClosedLoopController;
+import com.revrobotics.spark.SparkBase.ControlType;
+
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class HomeIntakeArm extends Command {
     private final Intake intakeSubsystem;
-    private final SparkPIDController pidController;  
+    private final SparkClosedLoopController pidController;  
     private final RelativeEncoder encoder;  
 
     public HomeIntakeArm(Intake intakeSubsystem) {
@@ -19,7 +24,7 @@ public class HomeIntakeArm extends Command {
     @Override
     public void execute() {
         //start moving to the up (home) position
-        pidController.setReference(intakeSubsystem.getArmDownPos(), ControlType.kPosition);    
+        pidController.setSetpoint(intakeSubsystem.getArmDownPos(), ControlType.kPosition);    
     }
 
     @Override
