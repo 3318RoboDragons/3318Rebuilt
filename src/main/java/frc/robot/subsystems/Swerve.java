@@ -20,6 +20,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
 import edu.wpi.first.math.kinematics.SwerveModulePosition;
 import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 
 import frc.robot.RobotSwerveModule;
@@ -47,19 +48,23 @@ public class Swerve extends SubsystemBase {
     private RobotSwerveModule frontLeftSwerveMod = new RobotSwerveModule(
         Constants.FRONT_LEFT_DRIVE, 
         Constants.FRONT_LEFT_STEER, 
-        Constants.FRONT_LEFT_CANCODER);
+        Constants.FRONT_LEFT_CANCODER,
+        "FrontLeft");
     private RobotSwerveModule frontRightSwerveMod = new RobotSwerveModule(
         Constants.FRONT_RIGHT_DRIVE, 
         Constants.FRONT_RIGHT_STEER , 
-        Constants.FRONT_RIGHT_CANCODER);
+        Constants.FRONT_RIGHT_CANCODER,
+        "FrontRight");
     private RobotSwerveModule backLeftSwerveMod = new RobotSwerveModule(
         Constants.BACK_LEFT_DRIVE, 
         Constants.BACK_LEFT_STEER , 
-        Constants.BACK_LEFT_CANCODER);
+        Constants.BACK_LEFT_CANCODER,
+        "BackLeft");
     private RobotSwerveModule backRightSwerveMod = new RobotSwerveModule(
         Constants.BACK_RIGHT_DRIVE, 
         Constants.BACK_RIGHT_STEER , 
-        Constants.BACK_RIGHT_CANCODER);
+        Constants.BACK_RIGHT_CANCODER,
+        "BackRight");
     private RobotSwerveModule[] swerveModules = {
             frontLeftSwerveMod,
             frontRightSwerveMod,
@@ -206,7 +211,14 @@ public class Swerve extends SubsystemBase {
     public void periodic() {
         m_PoseEstimator.update(getHeading(), getModulePositions());
         
-         
+         for(RobotSwerveModule swervemod : swerveModules)
+         {
+            SmartDashboard.putNumber(swervemod.getName()+"CanCoder:", swervemod.getCanCoderPosition());
+            SmartDashboard.putNumber(swervemod.getName()+"SwervePos:", swervemod.getSwervePosition());
+            SmartDashboard.putNumber(swervemod.getName()+"DriveVel:", swervemod.getDriveVelocity());
+         }
+         SmartDashboard.putNumber("PoseX:", m_PoseEstimator.getEstimatedPosition().getX());
+         SmartDashboard.putNumber("PoseY:", m_PoseEstimator.getEstimatedPosition().getY());
     }
 
     public void faceHub()
