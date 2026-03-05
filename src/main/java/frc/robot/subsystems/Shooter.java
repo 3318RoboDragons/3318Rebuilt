@@ -46,7 +46,7 @@ public class Shooter extends SubsystemBase {
      * @param deltaDistance Horizontal Distance from shooter exit to hub aim point
      * 
      */
-    private double getTheoreticalRPM(double deltaDistance) {
+    public double getTheoreticalRPM(double deltaDistance) {
         final double distanceOffset = 0.0; // Increase to aim further than middle of hub
         final double hoodAngleRadians = deg2rad(65); // from horizontal
         final double deltaHeight = inch2met(Constants.HUB_HEIGHT) - inch2met(16);
@@ -81,12 +81,12 @@ public class Shooter extends SubsystemBase {
      * @param inches Input in inches
      * @return Output in Meters
      */
-    private double inch2met(double inches) {
+    public double inch2met(double inches) {
         return inches * 2.54 / 100.0;
     }
 
     //Congerts RPM to RPS
-    private double RPM2RPS(double RPM) {
+    public double RPM2RPS(double RPM) {
         return RPM / 2.0;
     }
 

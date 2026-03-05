@@ -23,13 +23,13 @@ public class Climber extends SubsystemBase {
 
     public Climber() {
         climbMotor = new TalonFX(Constants.CLIMBER_KRAKEN_ID);
-        var config = new TalonFXConfiguration();
+        //var config = new TalonFXConfiguration();
 
-        config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
+        //config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
 
-        config.CurrentLimits.SupplyCurrentLimitEnable = true;
-        config.CurrentLimits.SupplyCurrentLimit = 40;
-        climbMotor.getConfigurator().apply(config);
+        //config.CurrentLimits.SupplyCurrentLimitEnable = true;
+        //config.CurrentLimits.SupplyCurrentLimit = 40;
+        //climbMotor.getConfigurator().apply(config);
     }
 
     public void setPercentageSpeed(double percentage) {
