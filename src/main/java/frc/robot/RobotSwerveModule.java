@@ -26,10 +26,9 @@ public class RobotSwerveModule {
     private Rotation2d angleOffset = new Rotation2d(0);
 
     private final double wheelRadiusMeters = 0.1;
-    private final double maxLinearSpeed = 4.5;
-    private final double maxAngularSpeed = 2 * Math.PI;
+    private final double maxLinearSpeed = Constants.MAX_TRANSLATION_MPS;
+    private final double maxAngularSpeed = Constants.MAX_ROTATION_RADPS;
 
-    private VelocityVoltage velocityRequest = new VelocityVoltage(0);
     private PositionVoltage positionRequest = new PositionVoltage(0);
 
     public RobotSwerveModule(int driveMotorCANID, int swerveMotorCANID, int CANCoderID, String moduleName) {
@@ -103,5 +102,14 @@ public class RobotSwerveModule {
     public double getDriveVelocity()
     {
         return driveMotor.getVelocity().getValueAsDouble();
+    }
+
+    public double getDriveTemp()
+    {
+        return driveMotor.getDeviceTemp().getValueAsDouble();
+    }
+    public double getSwerveTemp()
+    {
+        return swerveMotor.getDeviceTemp().getValueAsDouble();
     }
 }

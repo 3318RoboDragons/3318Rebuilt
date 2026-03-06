@@ -4,6 +4,7 @@ import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
 import com.ctre.phoenix6.hardware.TalonFX;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
@@ -103,6 +104,16 @@ public class Shooter extends SubsystemBase {
 
     public double getRightRPS() {
         return rightShooterMotor.getVelocity().getValueAsDouble();
+        
+    }
+
+    @Override
+    public void periodic()
+    {
+        SmartDashboard.putNumber("LeftShooterSpeed", getLeftRPS());
+        SmartDashboard.putNumber("RightShooterSpeed", getRightRPS());
+        SmartDashboard.putNumber("LeftShooterTarget", leftShooterMotor.getClosedLoopReference().getValueAsDouble());
+        SmartDashboard.putNumber("RightShooterTarget", rightShooterMotor.getClosedLoopReference().getValueAsDouble());
     }
 }
 

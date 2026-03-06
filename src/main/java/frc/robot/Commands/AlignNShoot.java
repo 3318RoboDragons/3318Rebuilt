@@ -172,4 +172,5 @@ public class AlignNShoot extends Command{
                 ? Constants.RED_HUB_TAG_IDS
                 : Constants.BLUE_HUB_TAG_IDS;
     }
+
 }

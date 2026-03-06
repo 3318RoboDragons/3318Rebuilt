@@ -216,9 +216,12 @@ public class Swerve extends SubsystemBase {
             SmartDashboard.putNumber(swervemod.getName()+"CanCoder:", swervemod.getCanCoderPosition());
             SmartDashboard.putNumber(swervemod.getName()+"SwervePos:", swervemod.getSwervePosition());
             SmartDashboard.putNumber(swervemod.getName()+"DriveVel:", swervemod.getDriveVelocity());
+            SmartDashboard.putNumber(swervemod.getName()+"DriveTemp:", swervemod.getDriveTemp());
+            SmartDashboard.putNumber(swervemod.getName()+"SwerveTemp:", swervemod.getSwerveTemp());
          }
          SmartDashboard.putNumber("PoseX:", m_PoseEstimator.getEstimatedPosition().getX());
          SmartDashboard.putNumber("PoseY:", m_PoseEstimator.getEstimatedPosition().getY());
+         SmartDashboard.putNumber("GyroHeading", gyro.getYaw().getValueAsDouble());
     }
 
     public void faceHub()

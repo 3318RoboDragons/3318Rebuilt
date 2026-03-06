@@ -7,6 +7,7 @@ import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
@@ -35,5 +36,13 @@ public class Feeder extends SubsystemBase {
 
     public void stop() {
         feederMotor.stopMotor();
+    }
+
+    @Override
+    public void periodic()
+    {
+        SmartDashboard.putNumber("FeederVelo:", feederMotor.getEncoder().getVelocity());
+        SmartDashboard.putNumber("FeederTarget", feederMotor.getClosedLoopController().getSetpoint());
+        SmartDashboard.putNumber("FeederPos:", feederMotor.getEncoder().getPosition());
     }
 }
