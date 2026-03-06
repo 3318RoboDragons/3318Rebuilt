@@ -38,51 +38,51 @@ public class RobotContainer {
     // private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(5.0);
     // private final SlewRateLimiter shooterLimiter = new SlewRateLimiter(1.0);
 
-    private final Climber climberSubsystem = new Climber();
-    private final Intake intakeSubsystem = new Intake();
-    private final Feeder feederSubsystem = new Feeder();
-    private final Shooter shooterSubsystem = new Shooter();
+    //private final Climber climberSubsystem = new Climber();
+    //private final Intake intakeSubsystem = new Intake();
+    //private final Feeder feederSubsystem = new Feeder();
+    //private final Shooter shooterSubsystem = new Shooter();
     private final Swerve swerveSubsystem = new Swerve();
-    private final Hopper hopperSubsystem = new Hopper();
+    //private final Hopper hopperSubsystem = new Hopper();
 
     private static final PhotonCamera camera = new PhotonCamera("Camera");
     private HomeIntakeArm homeIntakeArm;
 
     public RobotContainer() {
         configureControllerButtons();
-        new HomeIntakeArm(intakeSubsystem);
+        //new HomeIntakeArm(intakeSubsystem);
         //hopperSubsystem.setDefaultCommand(new SpinHopperMotor(hopperSubsystem, 0.3));
     }
 
     public void configureControllerButtons() {
-        driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
-        driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
+        //driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
+        //driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
 
-        driver.x().onTrue(new MoveIntakeArmMotor(intakeSubsystem));
-        driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
+        //driver.x().onTrue(new MoveIntakeArmMotor(intakeSubsystem));
+        //driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
 
-        driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
-        driver.rightBumper().toggleOnTrue(new AlignNShoot(
-            swerveSubsystem,
-            shooterSubsystem,
-            feederSubsystem,
-            hopperSubsystem,
-            camera
-        ));
+        //driver.rightTrigger().toggleOnTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.8));
+        //driver.rightBumper().toggleOnTrue(new AlignNShoot(
+            //swerveSubsystem,
+            //shooterSubsystem,
+            //feederSubsystem,
+            //hopperSubsystem,
+            //camera
+        //));
 
 
 
         // IMPORTANT - BELOW IS UNTESTED, PROP THE ROBOT UP AND TEST IT TO MAKE SURE
         // THAT IT WONT DRIVE INTO A WALL OR PERSON OUT OF CONTROL
 
-        // if(false) //ADD PROPER TRIGGER FOR SHOOTING 
-        // {
+        //if(false) //ADD PROPER TRIGGER FOR SHOOTING 
+        //{
         //     swerveSubsystem.driveFaceHub(driver.getLeftX(),driver.getLeftY());
-        // }
-        // else
-        // {
-        //     swerveSubsystem.drive(driver.getLeftX(), driver.getLeftY(), driver.getRightX());
-        // }
+        //}
+        //else
+        //{
+        swerveSubsystem.drive(driver.getLeftX(), driver.getLeftY(), driver.getRightX());
+        //}
     }
 
     public static PhotonCamera getCamera() {

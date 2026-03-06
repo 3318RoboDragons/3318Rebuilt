@@ -82,6 +82,10 @@ public class Swerve extends SubsystemBase {
                 getHeading(),
                 getModulePositions(),
                 new Pose2d());
+        for(RobotSwerveModule sm : swerveModules)
+        {
+            sm.resetToAbsolute();
+        }
     }
 
     /**
