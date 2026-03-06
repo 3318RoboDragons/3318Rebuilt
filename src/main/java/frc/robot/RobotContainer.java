@@ -81,7 +81,21 @@ public class RobotContainer {
         //}
         //else
         //{
-        swerveSubsystem.drive(driver.getLeftX(), driver.getLeftY(), driver.getRightX());
+        //driver.a().whileTrue(() <- swerveSubsystem.drive(driver.getLeftY(), driver.getLeftX(), driver.getRightX()));
+        //swerveSubsystem.drive(driver.getLeftY(), driver.getLeftX(), driver.getRightX());
+        swerveSubsystem.setDefaultCommand(
+        new RunCommand(
+        () -> swerveSubsystem.drive(
+            driver.getLeftY(),  // Forward/Backward axis
+            driver.getLeftX(),  // Left/Right axis
+            driver.getRightX()  // Rotation
+        ),
+        swerveSubsystem
+    )
+);
+        SmartDashboard.putNumber("FORBACK: ", driver.getLeftY());
+        SmartDashboard.putNumber("LEFTRIGTT: ", driver.getLeftX());
+        SmartDashboard.putNumber("SPIN: ", driver.getRightX());
         //}
     }
 

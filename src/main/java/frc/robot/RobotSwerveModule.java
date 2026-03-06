@@ -23,7 +23,7 @@ public class RobotSwerveModule {
 
     private String moduleName;
 
-    private Rotation2d angleOffset = new Rotation2d(0);
+    private double angleOffset;
 
     private final double wheelRadiusMeters = 0.1;
     private final double maxLinearSpeed = Constants.MAX_TRANSLATION_MPS;
@@ -40,7 +40,7 @@ public class RobotSwerveModule {
         absoluteEncoder = new CANcoder(CANCoderID);
         this.moduleName = moduleName;
         
-        resetToAbsolute();
+        // resetToAbsolute();
     }
 
     public String getName()
@@ -49,18 +49,17 @@ public class RobotSwerveModule {
     }
 
     public void resetToAbsolute() {
-        double absolutePosition = absoluteEncoder.getAbsolutePosition().getValueAsDouble() - (angleOffset.getRotations());
-        swerveMotor.setPosition(absolutePosition);
+        angleOffset = -1 * absoluteEncoder.getAbsolutePosition().getValueAsDouble();
     }
 
     public SwerveModuleState getState() {
         return new SwerveModuleState(
                 RPS2MPS(driveMotor.getVelocity().getValueAsDouble()),
-                new Rotation2d(ROT2RAD(swerveMotor.getPosition().getValueAsDouble())));
+                new Rotation2d(ROT2RAD(getSwervePosition())));
     }
 
     public void setDesiredState(SwerveModuleState newState) {
-        newState.optimize(new Rotation2d(ROT2RAD(swerveMotor.getPosition().getValueAsDouble())));
+        newState.optimize(new Rotation2d(ROT2RAD(getSwervePosition())));
 
         driveMotor.set(newState.speedMetersPerSecond / maxLinearSpeed);
         
@@ -70,7 +69,7 @@ public class RobotSwerveModule {
     public SwerveModulePosition getModulePosition() {
         return new SwerveModulePosition(
                 ROT2MET(driveMotor.getPosition().getValueAsDouble()),
-                new Rotation2d(ROT2RAD(swerveMotor.getPosition().getValueAsDouble())));
+                new Rotation2d(ROT2RAD(getSwervePosition())));
     }
 
     private double ROT2MET(double rotations) {
@@ -97,7 +96,7 @@ public class RobotSwerveModule {
 
     public double getSwervePosition()
     {
-        return swerveMotor.getPosition().getValueAsDouble();
+        return swerveMotor.getPosition().getValueAsDouble() + angleOffset;
     }
     public double getDriveVelocity()
     {
