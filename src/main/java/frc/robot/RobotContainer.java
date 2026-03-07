@@ -75,9 +75,9 @@ public class RobotContainer {
 
         //joystick.x().onTrue(new MoveIntakeArmMotor(intakeSubsystem));
         //driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
-        joystick.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
+        joystick.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.75)); 
 
-        joystick.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
+        joystick.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.5));
         //driver.rightBumper().toggleOnTrue(new AlignNShoot(
             //swerveSubsystem,
             //shooterSubsystem,
@@ -111,42 +111,51 @@ public class RobotContainer {
 
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
-        drivetrain.setDefaultCommand(
-            // Drivetrain will execute this command periodically
-            drivetrain.applyRequest(() ->
-                drive.withVelocityX(-joystick.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-                    .withVelocityY(-joystick.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-                    .withRotationalRate(-joystick.getRightX() * Constants.MAX_ROTATION_RADPS) // Drive counterclockwise with negative X (left)
-            )
-        );
 
-        // Idle while the robot is disabled. This ensures the configured
-        // neutral mode is applied to the drive motors while disabled.
-        final var idle = new SwerveRequest.Idle();
-        RobotModeTriggers.disabled().whileTrue(
-            drivetrain.applyRequest(() -> idle).ignoringDisable(true)
-        );
+        // // drive code
+        // // drivetrain.setDefaultCommand(
+        // //     // Drivetrain will execute this command periodically
+        // //     drivetrain.applyRequest(() ->
+        // //         drive.withVelocityX(-joystick.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+        // //             .withVelocityY(-joystick.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+        // //             .withRotationalRate(-joystick.getRightX() * Constants.MAX_ROTATION_RADPS) // Drive counterclockwise with negative X (left)
+        // //     )
+        // // );
 
-        joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        joystick.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
-        ));
+        // // Idle while the robot is disabled. This ensures the configured
+        // // neutral mode is applied to the drive motors while disabled.
+        // final var idle = new SwerveRequest.Idle();
+        // RobotModeTriggers.disabled().whileTrue(
+        //     drivetrain.applyRequest(() -> idle).ignoringDisable(true)
+        // );
 
-        // Run SysId routines when holding back/start and X/Y.
-        // Note that each routine should be run exactly once in a single log.
-        joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+        // joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
+        // joystick.b().whileTrue(drivetrain.applyRequest(() ->
+        //     point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
+        // ));
 
-        // Reset the field-centric heading on left bumper press.
-        joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+        // // Run SysId routines when holding back/start and X/Y.
+        // // Note that each routine should be run exactly once in a single log.
+        // joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
+        // joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
+        // joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
+        // joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+
+        // // Reset the field-centric heading on left bumper press.
+        // joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
         // drivetrain.registerTelemetry(logger::telemeterize);
+        
+        //}
+    }
+
+    public void periodic()
+    {
         SmartDashboard.putNumber("FORBACK: ", joystick.getLeftY());
         SmartDashboard.putNumber("LEFTRIGTT: ", joystick.getLeftX());
         SmartDashboard.putNumber("SPIN: ", joystick.getRightX());
-        //}
+        SmartDashboard.putNumber("IntakeSpeedInput: ", joystick.getRightY());
+        
     }
 
     public static PhotonCamera getCamera() {
