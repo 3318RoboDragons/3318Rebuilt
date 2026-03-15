@@ -13,7 +13,7 @@ import org.photonvision.PhotonCamera;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import frc.robot.subsystems.Intake;
-import frc.robot.subsystems.Climber;
+// import frc.robot.subsystems.Climber;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Shooter;
@@ -24,7 +24,7 @@ import frc.robot.subsystems.Hopper;
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
-import frc.robot.Commands.SpinClimbMotor;
+// import frc.robot.Commands.SpinClimbMotor;
 //import frc.robot.Commands.SpinIntakeArmMotor; Not Used
 import frc.robot.Commands.SpinIntakeWheelMotor;
 import frc.robot.Commands.SpinFeederMotor;
@@ -36,7 +36,8 @@ import frc.robot.Commands.HomeIntakeArm;
 //import frc.robot.subsystems.Shooter;
 
 public class RobotContainer {
-    public final CommandXboxController joystick = new CommandXboxController(0);
+    public final CommandXboxController driver = new CommandXboxController(0);
+    public final CommandXboxController operator = new CommandXboxController(0);
 
     // private final int translationAxis = XboxController.Axis.kLeftY.value;
     // private final int strafeAxis = XboxController.Axis.kLeftX.value;
@@ -70,53 +71,23 @@ public class RobotContainer {
     }
 
     public void configureControllerButtons() {
-        //driver.a().whileTrue(new SpinClimbMotor(climberSubsystem, 0.5));
-        //driver.b().whileTrue(new SpinClimbMotor(climberSubsystem, -0.5));
+        driver.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
 
-        //joystick.x().onTrue(new MoveIntakeArmMotor(intakeSubsystem));
-        //driver.y().onTrue(new HomeIntakeArm(intakeSubsystem)); 
-        joystick.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
+        driver.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
 
-        joystick.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
-        //driver.rightBumper().toggleOnTrue(new AlignNShoot(
-            //swerveSubsystem,
-            //shooterSubsystem,
-            //feederSubsystem,
-            //hopperSubsystem,
-            //camera
-        //));
-
-
-
-        // IMPORTANT - BELOW IS UNTESTED, PROP THE ROBOT UP AND TEST IT TO MAKE SURE
-        // THAT IT WONT DRIVE INTO A WALL OR PERSON OUT OF CONTROL
-
-        //if(false) //ADD PROPER TRIGGER FOR SHOOTING 
-        //{
-        //     swerveSubsystem.driveFaceHub(driver.getLeftX(),driver.getLeftY());
-        //}
-        //else
-        //{
-        //driver.a().whileTrue(() <- swerveSubsystem.drive(driver.getLeftY(), driver.getLeftX(), driver.getRightX()));
-        //swerveSubsystem.drive(driver.getLeftY(), driver.getLeftX(), driver.getRightX());
-        // swerveSubsystem.setDefaultCommand(
-        // new RunCommand(
-        // () -> swerveSubsystem.drive(
-        //     driver.getLeftY(),  // Forward/Backward axis
-        //     driver.getLeftX(),  // Left/Right axis
-        //     driver.getRightX()  // Rotation
-        // ),
-        // swerveSubsystem
-        // ));
+        driver.a().whileTrue(drivetrain.applyRequest(() -> brake));
+        driver.b().whileTrue(drivetrain.applyRequest(() ->
+            point.withModuleDirection(new Rotation2d(-driver.getLeftY(), -driver.getLeftX()))
+        ));
 
         // Note that X is defined as forward according to WPILib convention,
         // and Y is defined as to the left according to WPILib convention.
         drivetrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-joystick.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-                    .withVelocityY(-joystick.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-                    .withRotationalRate(-joystick.getRightX() * Constants.MAX_ROTATION_RADPS) // Drive counterclockwise with negative X (left)
+                drive.withVelocityX(-driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+                    .withVelocityY(-driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+                    .withRotationalRate(-driver.getRightX() * Constants.MAX_ROTATION_RADPS) // Drive counterclockwise with negative X (left)
             )
         );
 
@@ -127,25 +98,22 @@ public class RobotContainer {
             drivetrain.applyRequest(() -> idle).ignoringDisable(true)
         );
 
-        joystick.a().whileTrue(drivetrain.applyRequest(() -> brake));
-        joystick.b().whileTrue(drivetrain.applyRequest(() ->
-            point.withModuleDirection(new Rotation2d(-joystick.getLeftY(), -joystick.getLeftX()))
-        ));
+        
 
         // Run SysId routines when holding back/start and X/Y.
         // Note that each routine should be run exactly once in a single log.
-        joystick.back().and(joystick.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
-        joystick.back().and(joystick.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
-        joystick.start().and(joystick.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
-        joystick.start().and(joystick.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
+        driver.back().and(driver.y()).whileTrue(drivetrain.sysIdDynamic(Direction.kForward));
+        driver.back().and(driver.x()).whileTrue(drivetrain.sysIdDynamic(Direction.kReverse));
+        driver.start().and(driver.y()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kForward));
+        driver.start().and(driver.x()).whileTrue(drivetrain.sysIdQuasistatic(Direction.kReverse));
 
         // Reset the field-centric heading on left bumper press.
-        joystick.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
+        driver.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
         // drivetrain.registerTelemetry(logger::telemeterize);
-        SmartDashboard.putNumber("FORBACK: ", joystick.getLeftY());
-        SmartDashboard.putNumber("LEFTRIGTT: ", joystick.getLeftX());
-        SmartDashboard.putNumber("SPIN: ", joystick.getRightX());
+        SmartDashboard.putNumber("FORBACK: ", driver.getLeftY());
+        SmartDashboard.putNumber("LEFTRIGTT: ", driver.getLeftX());
+        SmartDashboard.putNumber("SPIN: ", driver.getRightX());
         //}
     }
 

@@ -10,7 +10,7 @@ import edu.wpi.first.math.util.Units;
 
 public final class Constants {
     // CAN Ids
-    public static final int CLIMBER_KRAKEN_ID = 20; // fix port numbe
+//     public static final int CLIMBER_KRAKEN_ID = 20; // fix port numbe
     public static final int INTAKE_ARM_NEO_ID = 14; // fix port number
     public static final int INTAKE_WHEEL_KRAKEN_ID = 15; // fix port number
     public static final int LEFT_SHOOTER_KRAKEN_ID = 16; // fix port number
@@ -42,12 +42,9 @@ public final class Constants {
     public static final double FEED_POWER = 0.8;
 
     public static final Transform3d CAMERAPOSITION = new Transform3d(1, 1, 1, new Rotation3d(1,1,1));
-     public static final AprilTagFieldLayout APRILTAGLAYOUT= AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
+    public static final AprilTagFieldLayout APRILTAGLAYOUT= AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
 
-    // ---- Alliance-specific HUB tag IDs for targeting ----
-        // AlignAndShootCommand should ONLY aim at your alliance's HUB tags.
         // These are the z=1.124m (44.25in) tags mounted on each alliance's HUB.
-        // Each HUB has 4 faces with 2 tags per face = 8 tags per HUB.
         // Red HUB center ≈ (11.92, 4.03), Blue HUB center ≈ (4.63, 4.03).
         public static final int[] RED_HUB_TAG_IDS  = {8, 9, 10, 11};
         public static final int[] BLUE_HUB_TAG_IDS = {24, 25, 26, 27};
