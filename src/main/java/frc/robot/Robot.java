@@ -8,7 +8,7 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import org.photonvision.PhotonCamera;
+
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -21,7 +21,6 @@ public class Robot extends TimedRobot {
   private String m_autoSelected;
   private final SendableChooser<String> m_chooser = new SendableChooser<>();
   private RobotContainer robotContainer;
-  private PhotonCamera camera;
 
   /**
    * This function is run when the robot is first started up and should be used for any
@@ -37,7 +36,6 @@ public class Robot extends TimedRobot {
   public void robotInit() 
   {
     robotContainer = new RobotContainer();
-    camera = robotContainer.getCamera();
   }
   /**
    * This function is called every 20 ms, no matter the mode. Use this for items like diagnostics

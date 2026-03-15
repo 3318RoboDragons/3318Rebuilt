@@ -1,62 +1,31 @@
 package frc.robot;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.filter.SlewRateLimiter;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.RunCommand;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
-import org.photonvision.PhotonCamera;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
 import frc.robot.subsystems.Intake;
-// import frc.robot.subsystems.Climber;
+
 import frc.robot.subsystems.CommandSwerveDrivetrain;
-import frc.robot.subsystems.Feeder;
-import frc.robot.subsystems.Shooter;
-import frc.robot.subsystems.Swerve;
 import frc.robot.subsystems.TunerConstants;
 import frc.robot.subsystems.Hopper;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
-// import frc.robot.Commands.SpinClimbMotor;
-//import frc.robot.Commands.SpinIntakeArmMotor; Not Used
 import frc.robot.Commands.SpinIntakeWheelMotor;
-import frc.robot.Commands.SpinFeederMotor;
 import frc.robot.Commands.SpinHopperMotor;
-import frc.robot.Commands.AlignNShoot;
-import frc.robot.Commands.MoveIntakeArmMotor;
-import frc.robot.Commands.HomeIntakeArm;
-
-//import frc.robot.subsystems.Shooter;
 
 public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
     public final CommandXboxController operator = new CommandXboxController(0);
 
-    // private final int translationAxis = XboxController.Axis.kLeftY.value;
-    // private final int strafeAxis = XboxController.Axis.kLeftX.value;
-    // private final int rotationAxis = XboxController.Axis.kRightX.value ;
-
-    // private final SlewRateLimiter translationLimiter = new SlewRateLimiter(5.0);
-    // private final SlewRateLimiter strafeLimiter = new SlewRateLimiter(5.0);
-    // private final SlewRateLimiter rotationLimiter = new SlewRateLimiter(5.0);
-    // private final SlewRateLimiter shooterLimiter = new SlewRateLimiter(1.0);
-
-    //private final Climber climberSubsystem = new Climber();
     private final Intake intakeSubsystem = new Intake();
-    //private final Feeder feederSubsystem = new Feeder();
-    //private final Shooter shooterSubsystem = new Shooter();
-    private final Swerve swerveSubsystem = new Swerve();
     private final Hopper hopperSubsystem = new Hopper();
 
-    private static final PhotonCamera camera = new PhotonCamera("Camera");
-    private HomeIntakeArm homeIntakeArm;
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
             .withDeadband(Constants.MAX_TRANSLATION_MPS * 0.1).withRotationalDeadband(Constants.MAX_ROTATION_RADPS * 0.1) // Add a 10% deadband
@@ -66,8 +35,6 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureControllerButtons();
-        //new HomeIntakeArm(intakeSubsystem);
-        //hopperSubsystem.setDefaultCommand(new SpinHopperMotor(hopperSubsystem, 0.3));
     }
 
     public void configureControllerButtons() {
@@ -116,13 +83,4 @@ public class RobotContainer {
         SmartDashboard.putNumber("SPIN: ", driver.getRightX());
         //}
     }
-
-    public static PhotonCamera getCamera() {
-        return camera;
-    }
-
-    public HomeIntakeArm getHomeIntakeArm() {
-        return homeIntakeArm;
-    }
-
 }
