@@ -4,6 +4,7 @@ package frc.robot;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import frc.robot.LimelightHelpers;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -38,9 +39,18 @@ public class RobotContainer {
     }
 
     public void configureControllerButtons() {
+
         operator.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
 
         operator.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
+
+        //THEORETICAL, if works should lock robot to face towards april tag
+        driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
+                drive.withVelocityX(-driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+                    .withVelocityY(-driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+                    .withRotationalRate(LimelightHelpers.getTX("limelight") * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+            )
+        );
 
         driver.a().whileTrue(drivetrain.applyRequest(() -> brake));
         driver.b().whileTrue(drivetrain.applyRequest(() ->

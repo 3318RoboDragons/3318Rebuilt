@@ -81,27 +81,14 @@ public final class Constants {
     public static final Translation2d BACK_LEFT_LOCATION = new Translation2d(-WHEEL_BASE_M / 2.0,  TRACK_WIDTH_M / 2.0);
     public static final Translation2d BACK_RIGHT_LOCATION = new Translation2d(-WHEEL_BASE_M / 2.0, -TRACK_WIDTH_M / 2.0);
 
-    // ---- CANcoder offsets (in ROTATIONS, -0.5 to +0.5) ----
-    // HOW TO FIND THESE:
-    //   1. Physically align all wheels pointing STRAIGHT FORWARD.
-    //   2. Open Phoenix Tuner X → select each CANcoder.
-    //   3. Read the "Absolute Position No Offset" signal.
-    //   4. NEGATE that reading and enter it below.
-    //      Example: if Tuner X shows 0.104, set -0.104 here.
-    //
-    // CALIBRATE BEFORE DRIVING! These MUST be set per-robot.
-    // Use the "CalibrateCANcoders" auto in SmartDashboard to print current
-    // raw readings — then negate and paste here.
-    public static final double FL_CANCODER_OFFSET_ROT = 0.0;  // CALIBRATE ME
-    public static final double FR_CANCODER_OFFSET_ROT = 0.0;  // CALIBRATE ME
-    public static final double BL_CANCODER_OFFSET_ROT = 0.0;  // CALIBRATE ME
-    public static final double BR_CANCODER_OFFSET_ROT = 0.0;  // CALIBRATE ME
-
-
 
     public static final double INTAKE_LIFTER_UP_POS = 0.0; //define home rotation
     public static final double INTAKE_LIFTER_DOWN_POS = 1.0; //define down position
 
     public static final double INTAKE_LIFTER_HOMING_SPEED = 0.3;
     public static final double INTAKE_LIFTER_TOLERANCE = 0.05;
+
+    // ---- Limelight Info ----
+    // 1/TX when april tag is barely within view
+    public static final double TX_ROTATIONAL_SPEED = 0.03;
 }
