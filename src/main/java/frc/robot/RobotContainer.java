@@ -1,6 +1,9 @@
 package frc.robot;
 
 
+import edu.wpi.first.cameraserver.CameraServer;
+import edu.wpi.first.cscore.UsbCamera;
+import edu.wpi.first.cscore.VideoSource;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -14,6 +17,8 @@ import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.TunerConstants;
 import frc.robot.subsystems.Hopper;
 
+import java.util.concurrent.atomic.AtomicReference;
+
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
@@ -23,6 +28,8 @@ import frc.robot.Commands.SpinHopperMotor;
 public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
     public final CommandXboxController operator = new CommandXboxController(1);
+
+    private static AtomicReference<Double> lastFrameTimeStamp;
 
     private final Intake intakeSubsystem = new Intake();
     private final Hopper hopperSubsystem = new Hopper();
@@ -36,6 +43,21 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureControllerButtons();
+        configureWebCam();
+    }
+
+
+    public void configureWebCam()
+    {
+        UsbCamera camera = CameraServer.startAutomaticCapture(Constants.CAMERA_DEVICE_ID);
+        camera.setConnectionStrategy(VideoSource.ConnectionStrategy.kKeepOpen);
+        camera.setResolution(640, 480);
+        camera.setFPS(10);
+
+        if (camera != null) 
+        {
+            new VisionThread(camera, lastFrameTimeStamp ).start();
+        }
     }
 
     public void configureControllerButtons() {
