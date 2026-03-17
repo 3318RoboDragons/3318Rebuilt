@@ -3,10 +3,6 @@ package frc.robot.Commands;
 import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
 
-import com.revrobotics.RelativeEncoder;
-import com.revrobotics.spark.SparkClosedLoopController;
-import com.revrobotics.spark.SparkBase.ControlType;
-
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class HomeIntakeArm extends Command {

@@ -36,7 +36,6 @@ public final class Constants {
 
     public static final int HALL_EFFECT_HOMING_DIO_PORT = 0;
 
-    public static final double CAMERA_HEIGHT = 12; //fix 
     public static final double HUB_HEIGHT = 72;
     public static final double FEED_POWER = 0.8;
 
@@ -45,6 +44,7 @@ public final class Constants {
 
     // These are the z=1.124m (44.25in) tags mounted on each alliance's HUB.
     // Red HUB center ≈ (11.92, 4.03), Blue HUB center ≈ (4.63, 4.03).
+    public static final int[] HUB_TAG_IDS = {8, 9, 10, 11, 24,25, 26, 27};
     public static final int[] RED_HUB_TAG_IDS  = {8, 9, 10, 11};
     public static final int[] BLUE_HUB_TAG_IDS = {24, 25, 26, 27};
 
@@ -87,6 +87,23 @@ public final class Constants {
 
     public static final double INTAKE_LIFTER_HOMING_SPEED = 0.3;
     public static final double INTAKE_LIFTER_TOLERANCE = 0.05;
+
+    public static final int CAMERA_DEVICE_ID = 0;
+    public static final int CAMERA_WIDTH = 640;
+    public static final int CAMERA_HEIGHT = 480;
+    public static final int CAMERA_FPS = 15;
+    public static final int CAMERA_OVERLAY_STREAM_PORT = 1182;
+
+     public static final int APRILTAG_NUM_THREADS = 2;
+    public static final float APRILTAG_QUAD_DECIMATE = 1.0f;
+    public static final float APRILTAG_QUAD_SIGMA = 0.0f;
+    public static final double APRILTAG_DECODE_SHARPENING = 0.25;
+    public static final int APRILTAG_MIN_CLUSTER_PIXELS = 60;
+    public static final int APRILTAG_MAX_NUM_MAXIMA = 10;
+    public static final double APRILTAG_CRITICAL_ANGLE_RAD = Math.PI / 4.0;
+    public static final float APRILTAG_MAX_LINE_FIT_MSE = 10.0f;
+    public static final int APRILTAG_MIN_WHITE_BLACK_DIFF = 5;
+    public static final boolean APRILTAG_DEGLITCH = false;
 
     // ---- Limelight Info ----
     // 1/TX when april tag is barely within view
