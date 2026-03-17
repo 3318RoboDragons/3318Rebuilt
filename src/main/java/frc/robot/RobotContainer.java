@@ -46,8 +46,8 @@ public class RobotContainer {
 
         //THEORETICAL, if works should lock robot to face towards april tag
         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
-                drive.withVelocityX(-driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-                    .withVelocityY(-driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+                drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+                    .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
                     .withRotationalRate(LimelightHelpers.getTX("limelight") * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
             )
         );
@@ -62,8 +62,8 @@ public class RobotContainer {
         drivetrain.setDefaultCommand(
             // Drivetrain will execute this command periodically
             drivetrain.applyRequest(() ->
-                drive.withVelocityX(-driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-                    .withVelocityY(-driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+                drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+                    .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
                     .withRotationalRate(-driver.getRightX() * Constants.MAX_ROTATION_RADPS) // Drive counterclockwise with negative X (left)
             )
         );
