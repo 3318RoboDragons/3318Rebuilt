@@ -20,7 +20,7 @@ public class Feeder extends SubsystemBase {
 
         feederConfig
                 .smartCurrentLimit(40)
-                .idleMode(IdleMode.kBrake)
+                .idleMode(IdleMode.kCoast)
                 .inverted(false);
 
         feederMotor.configure(

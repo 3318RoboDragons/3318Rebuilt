@@ -1,5 +1,6 @@
 package frc.robot.Commands;
 
+import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
 
 import com.revrobotics.RelativeEncoder;
@@ -10,32 +11,38 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 public class HomeIntakeArm extends Command {
     private final Intake intakeSubsystem;
-    private final SparkClosedLoopController pidController;  
-    private final RelativeEncoder encoder;  
+    private boolean isHomed;
 
     public HomeIntakeArm(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
-        this.pidController = intakeSubsystem.getPIDController();
-        this.encoder = intakeSubsystem.getEncoder();
+        this.isHomed = intakeSubsystem.getHallEffectSensorState();
 
         addRequirements(intakeSubsystem);
     }
 
     @Override
     public void execute() {
-        //start moving to the up (home) position
-        pidController.setSetpoint(intakeSubsystem.getArmDownPos(), ControlType.kPosition);    
+        if(intakeSubsystem.getHallEffectSensorState())
+        {
+            intakeSubsystem.setArmSpeed(0);
+            this.isHomed = true;
+        }
+        else
+        {
+            intakeSubsystem.setArmSpeed(Constants.INTAKE_LIFTER_HOMING_SPEED);
+        }
+          
     }
 
     @Override
     public boolean isFinished() {
-        //continuously check if it has reached the up position (fault tolerance of 0.05)
-        return Math.abs(encoder.getPosition() - intakeSubsystem.getArmDownPos()) < 0.05;
+        // TODOadd Timeout
+        return isHomed;
     }
 
     @Override
-    public void end(boolean interrupted) {
-        //once isFinished returns true, home it.
-        encoder.setPosition(0);
+    public void end(boolean interrupted) 
+    {
+        intakeSubsystem.resetLifterEncoder();
     }
 }

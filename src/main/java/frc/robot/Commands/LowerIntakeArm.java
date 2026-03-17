@@ -1,5 +1,6 @@
 package frc.robot.Commands;
 
+import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
 
 import com.revrobotics.RelativeEncoder;
@@ -8,7 +9,7 @@ import com.revrobotics.spark.SparkBase.ControlType;
 
 import edu.wpi.first.wpilibj2.command.Command;
 
-public class MoveIntakeArmMotor extends Command {
+public class LowerIntakeArm extends Command {
     private final Intake intakeSubsystem;
     private final SparkClosedLoopController pidController;  
     private final RelativeEncoder encoder;  
@@ -16,7 +17,7 @@ public class MoveIntakeArmMotor extends Command {
 
     private boolean armWasUp;
 
-    public MoveIntakeArmMotor(Intake intakeSubsystem) {
+    public LowerIntakeArm(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
         this.pidController = intakeSubsystem.getPIDController();
         this.encoder = intakeSubsystem.getEncoder();
@@ -29,10 +30,10 @@ public class MoveIntakeArmMotor extends Command {
         //start moving to the up or down position based on if it's currently up or down
         if (intakeSubsystem.isArmUp()) {
             armWasUp = true;
-            pidController.setSetpoint(intakeSubsystem.getArmDownPos(), ControlType.kPosition);
+            pidController.setSetpoint(Constants.INTAKE_LIFTER_DOWN_POS, ControlType.kPosition);
         } else {
             armWasUp = false;
-            pidController.setSetpoint(intakeSubsystem.getArmUpPos(), ControlType.kPosition);
+            pidController.setSetpoint(Constants.INTAKE_LIFTER_UP_POS, ControlType.kPosition);
         }
     }
 
@@ -43,18 +44,15 @@ public class MoveIntakeArmMotor extends Command {
     public boolean isFinished() {
         //continuously check if it has reached the up/down position (fault tolerance of 0.05)
         if(armWasUp){
-            return Math.abs(encoder.getPosition() - intakeSubsystem.getArmDownPos()) < 0.05;
+            return Math.abs(encoder.getPosition() - Constants.INTAKE_LIFTER_DOWN_POS) < Constants.INTAKE_LIFTER_TOLERANCE;
         }else{
-            return Math.abs(encoder.getPosition() - intakeSubsystem.getArmUpPos()) < 0.05;
+            return Math.abs(encoder.getPosition() - Constants.INTAKE_LIFTER_UP_POS) < Constants.INTAKE_LIFTER_TOLERANCE;
         }
         
     }
 
     @Override
     public void end(boolean interrupted) {
-        //After it moves to the right position
-        System.out.println("Finished moving intake arm to " + (armWasUp?"down position.":"up position."));
         intakeSubsystem.stop();
-        intakeSubsystem.stopWheel();
     }
 }

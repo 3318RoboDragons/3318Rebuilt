@@ -1,0 +1,21 @@
+Driver Controls:
+- Left Joystick         -   Translation
+- Right Joystick        -   Rotation
+
+
+Operator Controls:
+- Left Trigger (L2)     -   Intake
+- Left Bumper (L1)      -   Outake
+- LeftStick Button (R3) -   
+- Right Trigger (R2)    -
+- Right Bumper (R1)     -
+- A Button              -
+- B Button              -
+- Y Button              -
+- X Button              -
+- Start Button          -
+
+
+
+Motors
+Swerve- All Falcons

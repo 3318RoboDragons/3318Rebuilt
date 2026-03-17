@@ -12,10 +12,10 @@ import com.revrobotics.spark.SparkClosedLoopController;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 
+import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
-import frc.robot.RobotContainer;
 
 public class Intake extends SubsystemBase {
     private final SparkMax intakeArmMotor;
@@ -24,8 +24,8 @@ public class Intake extends SubsystemBase {
 
     private final RelativeEncoder encoder;
     private final SparkClosedLoopController pidController;
-    private static final double ARM_UP_POS = 0.0; //define home rotation
-    private static final double ARM_DOWN_POS = 1.0; //define down position
+    private static DigitalInput hallEffectHomingSensor = new DigitalInput(Constants.HALL_EFFECT_HOMING_DIO_PORT);
+
     private SparkMaxConfig cSparkMaxConfig = new SparkMaxConfig();
 
 
@@ -63,15 +63,7 @@ public class Intake extends SubsystemBase {
 
     public boolean isArmUp(){
         double pos = encoder.getPosition();
-        return pos >= ARM_UP_POS - 0.05 && pos <= ARM_UP_POS + 0.05;
-    }
-
-    public double getArmUpPos(){
-        return ARM_UP_POS;
-    }
-
-    public double getArmDownPos(){
-        return ARM_DOWN_POS;
+        return pos >= Constants.INTAKE_LIFTER_UP_POS - 0.05 && pos <= Constants.INTAKE_LIFTER_UP_POS + 0.05;
     }
 
     public RelativeEncoder getEncoder(){
@@ -96,6 +88,16 @@ public class Intake extends SubsystemBase {
     {
         SmartDashboard.putNumber("IntakeLifterPos:", intakeArmMotor.getEncoder().getPosition());
         SmartDashboard.putNumber("IntakeVel:", intakeWheelMotor.getVelocity().getValueAsDouble());
+    }
+
+    public boolean getHallEffectSensorState()
+    {
+        return !hallEffectHomingSensor.get();
+    }
+
+    public void resetLifterEncoder()
+    {
+        intakeArmMotor.getEncoder().setPosition(0);
     }
 }
 

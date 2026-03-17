@@ -21,7 +21,7 @@ import frc.robot.Commands.SpinHopperMotor;
 
 public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
-    public final CommandXboxController operator = new CommandXboxController(0);
+    public final CommandXboxController operator = new CommandXboxController(1);
 
     private final Intake intakeSubsystem = new Intake();
     private final Hopper hopperSubsystem = new Hopper();
@@ -38,9 +38,9 @@ public class RobotContainer {
     }
 
     public void configureControllerButtons() {
-        driver.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
+        operator.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
 
-        driver.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
+        operator.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
 
         driver.a().whileTrue(drivetrain.applyRequest(() -> brake));
         driver.b().whileTrue(drivetrain.applyRequest(() ->
@@ -78,9 +78,5 @@ public class RobotContainer {
         driver.leftBumper().onTrue(drivetrain.runOnce(drivetrain::seedFieldCentric));
 
         // drivetrain.registerTelemetry(logger::telemeterize);
-        SmartDashboard.putNumber("FORBACK: ", driver.getLeftY());
-        SmartDashboard.putNumber("LEFTRIGTT: ", driver.getLeftX());
-        SmartDashboard.putNumber("SPIN: ", driver.getRightX());
-        //}
     }
 }
