@@ -9,7 +9,7 @@ import com.revrobotics.spark.SparkBase.ControlType;
 
 import edu.wpi.first.wpilibj2.command.Command;
 
-public class LowerIntakeArm extends Command {
+public class MoveIntakeArm extends Command {
     private final Intake intakeSubsystem;
     private final SparkClosedLoopController pidController;  
     private final RelativeEncoder encoder;  
@@ -17,7 +17,7 @@ public class LowerIntakeArm extends Command {
 
     private boolean armWasUp;
 
-    public LowerIntakeArm(Intake intakeSubsystem) {
+    public MoveIntakeArm(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
         this.pidController = intakeSubsystem.getPIDController();
         this.encoder = intakeSubsystem.getEncoder();

@@ -49,6 +49,8 @@ public class RobotContainer {
     public RobotContainer() {
         configureControllerButtons();
         configureWebCam();
+
+        new HomeIntakeArm(intakeSubsystem).schedule();
     }
     
 
@@ -71,7 +73,10 @@ public class RobotContainer {
         operator.y().whileTrue(new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)); 
         //Auto Align and Shoot
         operator.x().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive));
+        
+        
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
+        operator.x().rightBumper(new MoveIntakeArm(intakeSubsystem)); //CHANGE BUTTONNN
 
         //THEORETICAL, if works should lock robot to face towards april tag
         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->

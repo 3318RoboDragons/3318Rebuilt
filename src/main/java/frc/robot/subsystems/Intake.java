@@ -13,6 +13,8 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 
 import edu.wpi.first.wpilibj.DigitalInput;
+import edu.wpi.first.wpilibj.Debouncer;
+import edu.wpi.first.wpilibj.Debouncer.DebounceType;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
@@ -26,6 +28,8 @@ public class Intake extends SubsystemBase {
     private final SparkClosedLoopController pidController;
     private static DigitalInput hallEffectHomingSensor = new DigitalInput(Constants.HALL_EFFECT_HOMING_DIO_PORT);
 
+    //HALL_EFFECT_DEBOUNCE_SEC might need tuning
+    private final Debouncer hallEffectDebouncer = new Debouncer(Constants.HALL_EFFECT_DEBOUNCE_SEC, Debouncer.DebounceType.kBoth);
     private SparkMaxConfig cSparkMaxConfig = new SparkMaxConfig();
 
 
@@ -33,7 +37,6 @@ public class Intake extends SubsystemBase {
         intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_ID, MotorType.kBrushless); // neo
         encoder = intakeArmMotor.getEncoder();
         pidController = intakeArmMotor.getClosedLoopController();
-        
 
         //these need tuning
         cSparkMaxConfig.closedLoop.pid(0.2,0,0);
@@ -62,8 +65,11 @@ public class Intake extends SubsystemBase {
     }
 
     public boolean isArmUp(){
-        double pos = encoder.getPosition();
-        return pos >= Constants.INTAKE_LIFTER_UP_POS - 0.05 && pos <= Constants.INTAKE_LIFTER_UP_POS + 0.05;
+        /* 
+            double pos = encoder.getPosition();
+            return pos >= Constants.INTAKE_LIFTER_UP_POS - 0.05 && pos <= Constants.INTAKE_LIFTER_UP_POS + 0.05;
+        */
+        getHallEffectSensorState();
     }
 
     public RelativeEncoder getEncoder(){
@@ -92,7 +98,8 @@ public class Intake extends SubsystemBase {
 
     public boolean getHallEffectSensorState()
     {
-        return !hallEffectHomingSensor.get();
+        //Added debouncer to get rid of noise
+        return hallEffectDebouncer.calculate(!hallEffectHomingSensor.get());
     }
 
     public void resetLifterEncoder()
