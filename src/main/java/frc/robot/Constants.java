@@ -37,7 +37,6 @@ public final class Constants {
     public static final int HALL_EFFECT_HOMING_DIO_PORT = 0;
 
     public static final double HUB_HEIGHT = 72;
-    public static final double FEED_POWER = 0.8;
 
     public static final Transform3d CAMERAPOSITION = new Transform3d(1, 1, 1, new Rotation3d(1,1,1));
     public static final AprilTagFieldLayout APRILTAGLAYOUT= AprilTagFieldLayout.loadField(AprilTagFields.kDefaultField);
@@ -108,4 +107,17 @@ public final class Constants {
     // ---- Limelight Info ----
     // 1/TX when april tag is barely within view
     public static final double TX_ROTATIONAL_SPEED = 0.03;
+    public static final String LIMELIGHT_NAME = "limelight";
+    public static final int POSE_PIPELINE_INDEX = 0;
+    public static final int HUB_PIPELINE_INDEX = 1;
+
+    //Manual shooter speed
+    public static final double MANUAL_SHOOTER_SPEED = 53.0;
+
+    // "Clear" pulse: briefly run feeder backward to prevent double-feeding
+    public static final double CLEAR_POWER    = -0.25;
+    public static final double CLEAR_TIME_SEC =  0.10;
+
+    //Hopper, Feeder, Intake speed during feeding
+    public static final double FEED_POWER = 0.8;
 }

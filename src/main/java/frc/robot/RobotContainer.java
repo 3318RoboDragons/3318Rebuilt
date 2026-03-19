@@ -11,11 +11,12 @@ import frc.robot.LimelightHelpers;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
-import frc.robot.subsystems.Intake;
-
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.TunerConstants;
 import frc.robot.subsystems.Hopper;
+import frc.robot.subsystems.Shooter;
+import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Intake;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -24,6 +25,8 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.Commands.SpinIntakeWheelMotor;
 import frc.robot.Commands.SpinHopperMotor;
+import frc.robot.Commands.ManualShoot;
+import frc.robot.Commands.AlignAndShoot;
 
 public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
@@ -33,6 +36,8 @@ public class RobotContainer {
 
     private final Intake intakeSubsystem = new Intake();
     private final Hopper hopperSubsystem = new Hopper();
+    private final Shooter shooterSubsystem = new Shooter();
+    private final Feeder feederSubsystem = new Feeder();
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
@@ -45,7 +50,7 @@ public class RobotContainer {
         configureControllerButtons();
         configureWebCam();
     }
-
+    
 
     public void configureWebCam()
     {
@@ -61,16 +66,18 @@ public class RobotContainer {
     }
 
     public void configureControllerButtons() {
-
-        operator.y().whileTrue(new SpinHopperMotor(hopperSubsystem, -0.5)); 
-
-        operator.x().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
+        
+        //Manual Shooter, set at 53 RPS
+        operator.y().whileTrue(new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)); 
+        //Auto Align and Shoot
+        operator.x().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive));
+        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
 
         //THEORETICAL, if works should lock robot to face towards april tag
         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
                 drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
                     .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-                    .withRotationalRate(LimelightHelpers.getTX("limelight") * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+                    .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
             )
         );
 
