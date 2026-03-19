@@ -1,0 +1,118 @@
+package frc.robot.Commands;
+
+import edu.wpi.first.wpilibj2.command.Command;
+
+import com.ctre.phoenix6.swerve.SwerveRequest;
+
+import edu.wpi.first.wpilibj.Timer;
+import frc.robot.LimelightHelpers;
+import frc.robot.Constants;
+
+import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
+import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Hopper;
+import frc.robot.subsystems.Shooter;
+
+public class AlignAndShoot extends Command{
+    private final Intake intake;
+    private final Hopper hopper;
+    private final Feeder feeder;
+    private final Shooter shooter;
+    private final CommandSwerveDrivetrain drivetrain;
+    private final SwerveRequest.FieldCentric drive;
+
+    private enum State {CLEAR, PREPARE, FEED, DONE}
+    private State state;
+    private Timer timer = new Timer();
+
+    public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive) {
+        this.intake = intake;
+        this.hopper = hopper;
+        this.feeder = feeder;
+        this.shooter = shooter;
+        this.drivetrain = drivetrain;
+        this.drive = drive;
+
+        addRequirements(intake, hopper, feeder, shooter, drivetrain);
+    }
+
+    @Override
+    public void initialize() {
+        timer.reset();
+        state = State.CLEAR;
+        LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags
+    }
+
+    @Override
+    public void execute() {
+        switch(state){
+        case CLEAR:
+            timer.start();
+            feeder.setFeederSpeed(Constants.CLEAR_POWER);
+            if (timer.hasElapsed(Constants.CLEAR_TIME_SEC)){
+                feeder.stop();
+                timer.stop();
+                state = State.PREPARE;
+            }
+            break;
+
+        case PREPARE: 
+            drivetrain.setControl(
+                drive.withVelocityX(0) 
+                    .withVelocityY(0) 
+                    .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+            );
+
+            double targetSpeed = 0;
+            if (LimelightHelpers.getTV(Constants.LIMELIGHT_NAME)){
+                var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
+                if (pose != null){
+                    double x = pose.getX(); //Left/right
+                    double z = pose.getZ(); //toward target
+                    targetSpeed = shooter.getTheoreticalRPM(Math.sqrt(x*x + z*z)); //calculates speed required to go into the hub
+                }
+            }
+            else {
+                state = State.DONE;
+                //Add later some sort of warning that april tag not found
+            }
+
+            shooter.setShooterSpeed(targetSpeed);
+
+            //checks if robot is at the correction orientation and shooter is at speed
+            if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 5.0 && shooter.isAtSpeed(targetSpeed)) {
+                state = State.FEED;
+            }
+            break;
+
+        case FEED:
+            feeder.setFeederSpeed(Constants.FEED_POWER);
+            hopper.setHopperSpeed(Constants.FEED_POWER);
+            intake.setWheelSpeedPercentage(Constants.FEED_POWER);
+            break;
+        
+        case DONE:
+            break;
+    }
+
+        
+    }
+
+    @Override
+    public void end(boolean interrupted) {
+        intake.stop();
+        shooter.stop();
+        feeder.stop();
+        hopper.stop();
+
+        LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.POSE_PIPELINE_INDEX); //resets to looking for all tags
+
+        state = State.DONE;
+    }
+
+    @Override
+    public boolean isFinished() {
+        return state == State.DONE; 
+    }
+}
