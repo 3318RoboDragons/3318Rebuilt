@@ -1,3 +1,6 @@
+// Currently unused code. Please do not delete, since this would be useful if we 
+// decided to go back to automatically deciding to move up or down.
+
 package frc.robot.Commands;
 
 import frc.robot.Constants;
