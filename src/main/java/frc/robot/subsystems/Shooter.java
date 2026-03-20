@@ -1,7 +1,7 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
-import com.ctre.phoenix6.controls.VelocityTorqueCurrentFOC;
+import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -11,7 +11,7 @@ import frc.robot.Constants;
 public class Shooter extends SubsystemBase {
     private final TalonFX rightShooterMotor = new TalonFX(Constants.RIGHT_SHOOTER_KRAKEN_ID);
     private final TalonFX leftShooterMotor = new TalonFX(Constants.LEFT_SHOOTER_KRAKEN_ID);
-    private final VelocityTorqueCurrentFOC shooterVelocityRequest = new VelocityTorqueCurrentFOC(0);
+    private final VelocityVoltage shooterVelocityRequest = new VelocityVoltage(0);
 
     public Shooter() {
         TalonFXConfiguration shooterConfig = new TalonFXConfiguration();
@@ -20,12 +20,24 @@ public class Shooter extends SubsystemBase {
         shooterConfig.Slot0.kI = 0.0;
         shooterConfig.Slot0.kD = 0.0;
 
-        shooterConfig.Slot0.kV = 0.12;
+        shooterConfig.Slot0.kV = 0.13;
         shooterConfig.Slot0.kS = 0.2;
         shooterConfig.Slot0.kA = 0.0;
 
+        shooterConfig.CurrentLimits.SupplyCurrentLimit = 40;
+        shooterConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+
+        shooterConfig.CurrentLimits.StatorCurrentLimit = 80;
+        shooterConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+
+        shooterConfig.Voltage.PeakForwardVoltage = 12.0;
+        shooterConfig.Voltage.PeakReverseVoltage = -12.0;
+
+        shooterConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = 0.2;
+
         rightShooterMotor.getConfigurator().apply(shooterConfig);
         leftShooterMotor.getConfigurator().apply(shooterConfig);
+        
     }
 
     public void setShooterSpeed(double speed) { //SPEED IN RPS
@@ -88,7 +100,7 @@ public class Shooter extends SubsystemBase {
 
     //Congerts RPM to RPS
     public double RPM2RPS(double RPM) {
-        return RPM / 2.0;
+        return RPM / 60.0;
     }
 
     public boolean isAtSpeed(double targetRPS) {
