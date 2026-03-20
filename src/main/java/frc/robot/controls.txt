@@ -8,8 +8,8 @@ Operator Controls:
 - Left Trigger (L2)     -   Intake
 - Left Bumper (L1)      -   Outake
 - LeftStick Button (R3) -   
-- Right Trigger (R2)    -   
-- Right Bumper (R1)     -
+- Right Trigger (R2)    -   Intake Down
+- Right Bumper (R1)     -   Intake Up
 - A Button              -
 - B Button              -
 - Y Button              -
