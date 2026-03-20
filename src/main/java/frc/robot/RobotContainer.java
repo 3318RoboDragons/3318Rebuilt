@@ -76,9 +76,9 @@ public class RobotContainer {
         
         
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
-        
-        operator.x().rightBumper(new MoveIntakeArmUp(intakeSubsystem)); //CHANGE BUTTONNN
-        operator.x().leftBumper(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
+
+        operator.rightBumper(new MoveIntakeArmUp(intakeSubsystem)); //CHANGE BUTTONNN
+        operator.leftBumper(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
 
         //THEORETICAL, if works should lock robot to face towards april tag
         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
