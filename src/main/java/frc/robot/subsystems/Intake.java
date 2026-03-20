@@ -13,8 +13,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 
 import edu.wpi.first.wpilibj.DigitalInput;
-import edu.wpi.first.wpilibj.Debouncer;
-import edu.wpi.first.wpilibj.Debouncer.DebounceType;
+import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
@@ -69,7 +68,7 @@ public class Intake extends SubsystemBase {
             double pos = encoder.getPosition();
             return pos >= Constants.INTAKE_LIFTER_UP_POS - 0.05 && pos <= Constants.INTAKE_LIFTER_UP_POS + 0.05;
         */
-        getHallEffectSensorState();
+        return getHallEffectSensorState();
     }
 
     public RelativeEncoder getEncoder(){

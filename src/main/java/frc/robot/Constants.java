@@ -35,7 +35,7 @@ public final class Constants {
     public static final int BACK_RIGHT_CANCODER_ID = 11;
 
     public static final int HALL_EFFECT_HOMING_DIO_PORT = 0;
-    public static final int HALL_EFFECT_DEBOUNCE_SEC = 0.02;
+    public static final double HALL_EFFECT_DEBOUNCE_SEC = 0.02;
 
     public static final double HUB_HEIGHT = 72;
 

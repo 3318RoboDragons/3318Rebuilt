@@ -27,6 +27,9 @@ import frc.robot.Commands.SpinIntakeWheelMotor;
 import frc.robot.Commands.SpinHopperMotor;
 import frc.robot.Commands.ManualShoot;
 import frc.robot.Commands.AlignAndShoot;
+import frc.robot.Commands.HomeIntakeArm;
+import frc.robot.Commands.MoveIntakeArmUp;
+import frc.robot.Commands.MoveIntakeArmDown;
 
 public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
@@ -77,8 +80,8 @@ public class RobotContainer {
         
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
 
-        operator.rightBumper(new MoveIntakeArmUp(intakeSubsystem)); //CHANGE BUTTONNN
-        operator.leftBumper(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
+        operator.rightBumper().whileTrue(new MoveIntakeArmUp(intakeSubsystem)); //CHANGE BUTTONNN
+        operator.leftBumper().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
 
         //THEORETICAL, if works should lock robot to face towards april tag
         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
