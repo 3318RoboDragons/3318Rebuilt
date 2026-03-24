@@ -9,12 +9,18 @@ import org.opencv.imgproc.Imgproc;
 
 import edu.wpi.first.apriltag.AprilTagDetection;
 import edu.wpi.first.apriltag.AprilTagDetector;
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.apriltag.AprilTagPoseEstimator;
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.cscore.CvSink;
 import edu.wpi.first.cscore.CvSource;
 import edu.wpi.first.cscore.MjpegServer;
 import edu.wpi.first.cscore.OpenCvLoader;
 import edu.wpi.first.cscore.UsbCamera;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Pose3d;
+import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.util.PixelFormat;
 import edu.wpi.first.wpilibj.Timer;
 
@@ -22,6 +28,14 @@ public class VisionThread extends Thread
 {
     private static UsbCamera camera;
     private static AtomicReference<Double> lastFrameTimeStamp;
+    private static AprilTagFieldLayout rebuiltTagFieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltAndymark);
+    private static AprilTagPoseEstimator estimator = new AprilTagPoseEstimator(
+    new AprilTagPoseEstimator.Config(
+        Constants.APRILTAG_SIZE,
+        1, 1,
+        1, 1
+    )
+);
 
     public VisionThread(UsbCamera webcam, AtomicReference<Double> lastFrameTimeStamp)
     {
@@ -40,6 +54,7 @@ public class VisionThread extends Thread
         }
         catch(Exception e)
         {
+            System.out.println("Load failed");
         }
 
         CvSink cvSink = CameraServer.getVideo(camera);;
@@ -47,6 +62,13 @@ public class VisionThread extends Thread
         Mat mat = new Mat();
         Mat grayMat = new Mat();
         MjpegServer overlayServer = new MjpegServer("RioVisionOverlayServer", Constants.CAMERA_OVERLAY_STREAM_PORT);
+
+        // CvSource overlayOutput = CameraServer.putVideo(
+        //     "RioVisionOverlay",
+        //     Constants.CAMERA_WIDTH,
+        //     Constants.CAMERA_HEIGHT
+        // );
+
         CvSource overlayOutput = new CvSource(
             "RioVisionOverlay",
             PixelFormat.kBGR,
@@ -134,7 +156,7 @@ public class VisionThread extends Thread
 
 
 
-        private static void annotateFrame(Mat frame, AprilTagDetection[] detections) {
+    private static void annotateFrame(Mat frame, AprilTagDetection[] detections) {
         Scalar centerColor = new Scalar(255, 255, 255);
         Scalar hubColor = new Scalar(60, 210, 80);
         Scalar otherColor = new Scalar(255, 180, 60);
@@ -182,5 +204,15 @@ public class VisionThread extends Thread
             if(id == detectedID) return true;
         }
         return false;
+    }
+
+    public static Pose2d getVisionOdometry(AprilTagDetection detection)
+    {
+        Transform3d cameraToTag = estimator.estimate(detection);
+        Pose3d tagPose = rebuiltTagFieldLayout.getTagPose(detection.getId()).get();
+        Pose3d cameraToField = tagPose.transformBy(cameraToTag.inverse());
+        Pose3d robotToField = cameraToField.transformBy(Constants.CAMERATOROBOTLOCATION);
+
+        return robotToField.toPose2d();
     }
 }

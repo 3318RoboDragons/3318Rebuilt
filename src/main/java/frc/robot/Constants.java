@@ -5,6 +5,7 @@ import edu.wpi.first.apriltag.AprilTagFields;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.geometry.Translation3d;
 import edu.wpi.first.math.util.Units;
 
 
@@ -88,11 +89,13 @@ public final class Constants {
     public static final double INTAKE_LIFTER_HOMING_SPEED = 0.3;
     public static final double INTAKE_LIFTER_TOLERANCE = 0.05;
 
+    // Webcam Constants
     public static final int CAMERA_DEVICE_ID = 0;
     public static final int CAMERA_WIDTH = 640;
     public static final int CAMERA_HEIGHT = 480;
     public static final int CAMERA_FPS = 15;
     public static final int CAMERA_OVERLAY_STREAM_PORT = 1182;
+    public static final Transform3d CAMERATOROBOTLOCATION = new Transform3d(new Translation3d(0, 9, 16.5), new Rotation3d(0, 10.5, 0)); //TODO
 
      public static final int APRILTAG_NUM_THREADS = 2;
     public static final float APRILTAG_QUAD_DECIMATE = 1.0f;
@@ -104,6 +107,8 @@ public final class Constants {
     public static final float APRILTAG_MAX_LINE_FIT_MSE = 10.0f;
     public static final int APRILTAG_MIN_WHITE_BLACK_DIFF = 5;
     public static final boolean APRILTAG_DEGLITCH = false;
+    public static final double APRILTAG_SIZE = 0.1651; //meters
+   
 
     // ---- Limelight Info ----
     // 1/TX when april tag is barely within view
