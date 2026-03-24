@@ -20,7 +20,7 @@ public class Shooter extends SubsystemBase {
         shooterConfig.Slot0.kI = 0.0;
         shooterConfig.Slot0.kD = 0.0;
 
-        shooterConfig.Slot0.kV = 0.13;
+        shooterConfig.Slot0.kV = 0.11;
         shooterConfig.Slot0.kS = 0.2;
         shooterConfig.Slot0.kA = 0.0;
 
@@ -41,7 +41,7 @@ public class Shooter extends SubsystemBase {
     }
 
     public void setShooterSpeed(double speed) { //SPEED IN RPS
-        rightShooterMotor.setControl(shooterVelocityRequest.withVelocity(speed));
+        rightShooterMotor.setControl(shooterVelocityRequest.withVelocity(-speed));
         leftShooterMotor.setControl(shooterVelocityRequest.withVelocity(speed));
     }
 

@@ -25,6 +25,7 @@ public class AlignAndShoot extends Command{
     private enum State {CLEAR, PREPARE, FEED, DONE}
     private State state;
     private Timer timer = new Timer();
+    double targetSpeed = 0;
 
     public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive) {
         this.intake = intake;
@@ -64,7 +65,7 @@ public class AlignAndShoot extends Command{
                     .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
             );
 
-            double targetSpeed = 0;
+            
             if (LimelightHelpers.getTV(Constants.LIMELIGHT_NAME)){
                 var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
                 if (pose != null){
@@ -90,6 +91,7 @@ public class AlignAndShoot extends Command{
             feeder.setFeederSpeed(Constants.FEED_POWER);
             hopper.setHopperSpeed(Constants.FEED_POWER);
             intake.setWheelSpeedPercentage(Constants.FEED_POWER);
+            shooter.setShooterSpeed(targetSpeed);
             break;
         
         case DONE:
@@ -101,7 +103,7 @@ public class AlignAndShoot extends Command{
 
     @Override
     public void end(boolean interrupted) {
-        intake.stop();
+        intake.stopWheel();
         shooter.stop();
         feeder.stop();
         hopper.stop();

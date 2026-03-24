@@ -35,6 +35,7 @@ public class ManualShoot extends Command{
         }
 
         else {
+            shooter.setShooterSpeed(Constants.MANUAL_SHOOTER_SPEED);
             feeder.setFeederSpeed(Constants.FEED_POWER);
             hopper.setHopperSpeed(Constants.FEED_POWER);
             intake.setWheelSpeedPercentage(Constants.FEED_POWER);
@@ -43,7 +44,7 @@ public class ManualShoot extends Command{
 
     @Override
     public void end(boolean interrupted) {
-        intake.stop();
+        intake.stopWheel();
         shooter.stop();
         feeder.stop();
         hopper.stop();
