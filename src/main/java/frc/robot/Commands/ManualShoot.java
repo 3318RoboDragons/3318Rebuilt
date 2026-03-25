@@ -1,8 +1,9 @@
 package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants;
-
+import frc.robot.LimelightHelpers;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Hopper;
@@ -14,6 +15,9 @@ public class ManualShoot extends Command{
     private final Feeder feeder;
     private final Shooter shooter;
     
+    private enum State {CLEAR, PREPARE, FEED}
+    private State state;
+    private Timer timer = new Timer();
 
     private Boolean shooterAtSpeed = false; //Is the shooter at the correct RPS
 
@@ -28,18 +32,41 @@ public class ManualShoot extends Command{
 
 
     @Override
+    public void initialize() {
+        timer.reset();
+        state = State.CLEAR;
+        timer.start();
+    }
+
+    @Override
     public void execute() {
-        if (!shooterAtSpeed) {
+        switch(state){
+        case CLEAR:
+            feeder.setFeederSpeed(Constants.CLEAR_POWER);
+
+            if (timer.hasElapsed(Constants.CLEAR_TIME_SEC)){
+                feeder.stop();
+                timer.stop();
+                state = State.PREPARE;
+            }
+            break;
+
+        case PREPARE:
             shooter.setShooterSpeed(Constants.MANUAL_SHOOTER_SPEED);
             shooterAtSpeed = shooter.isAtSpeed(Constants.MANUAL_SHOOTER_SPEED);
-        }
-
-        else {
+            if(shooterAtSpeed) {
+                state = State.FEED;
+            }
+            break;
+        
+        case FEED:
             shooter.setShooterSpeed(Constants.MANUAL_SHOOTER_SPEED);
             feeder.setFeederSpeed(Constants.FEED_POWER);
             hopper.setHopperSpeed(Constants.FEED_POWER);
             intake.setWheelSpeedPercentage(Constants.FEED_POWER);
+            break;
         }
+
     }
 
     @Override

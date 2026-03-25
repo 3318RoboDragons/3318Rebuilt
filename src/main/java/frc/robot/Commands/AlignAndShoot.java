@@ -25,6 +25,7 @@ public class AlignAndShoot extends Command{
     private enum State {CLEAR, PREPARE, FEED, DONE}
     private State state;
     private Timer timer = new Timer();
+    private Timer lostTarget = new Timer();
     double targetSpeed = 0;
 
     public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive) {
@@ -41,16 +42,19 @@ public class AlignAndShoot extends Command{
     @Override
     public void initialize() {
         timer.reset();
+        lostTarget.reset();
         state = State.CLEAR;
         LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags
+        timer.start();
+        lostTarget.start();
     }
 
     @Override
     public void execute() {
         switch(state){
         case CLEAR:
-            timer.start();
             feeder.setFeederSpeed(Constants.CLEAR_POWER);
+
             if (timer.hasElapsed(Constants.CLEAR_TIME_SEC)){
                 feeder.stop();
                 timer.stop();
@@ -65,8 +69,9 @@ public class AlignAndShoot extends Command{
                     .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
             );
 
-            
-            if (LimelightHelpers.getTV(Constants.LIMELIGHT_NAME)){
+            boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME);
+            if (hasTarget){
+                lostTarget.reset();
                 var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
                 if (pose != null){
                     double x = pose.getX(); //Left/right
@@ -75,14 +80,16 @@ public class AlignAndShoot extends Command{
                 }
             }
             else {
-                state = State.DONE;
-                //Add later some sort of warning that april tag not found
+                if (lostTarget.hasElapsed(1)){
+                    state = State.DONE;
+                    //Add later some sort of warning that april tag not found
+                }
             }
 
             shooter.setShooterSpeed(targetSpeed);
 
             //checks if robot is at the correction orientation and shooter is at speed
-            if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 5.0 && shooter.isAtSpeed(targetSpeed)) {
+            if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
                 state = State.FEED;
             }
             break;
