@@ -26,7 +26,7 @@ public class AlignAndShoot extends Command{
     private State state;
     private Timer timer = new Timer();
     private Timer lostTarget = new Timer();
-    double targetSpeed = 0;
+    double targetSpeed = Constants.MANUAL_SHOOTER_SPEED;
 
     public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive) {
         this.intake = intake;
@@ -52,7 +52,7 @@ public class AlignAndShoot extends Command{
     @Override
     public void execute() {
         switch(state){
-        case CLEAR:
+        case CLEAR: //Runs the feeder motors backwards to clear any balls still stuck in the shooter
             feeder.setFeederSpeed(Constants.CLEAR_POWER);
 
             if (timer.hasElapsed(Constants.CLEAR_TIME_SEC)){
@@ -62,14 +62,14 @@ public class AlignAndShoot extends Command{
             }
             break;
 
-        case PREPARE: 
+        case PREPARE: //Aligns the bot with the hub and spins the shooter motors up to speed
             drivetrain.setControl(
                 drive.withVelocityX(0) 
                     .withVelocityY(0) 
                     .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
             );
 
-            boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME);
+            boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME); //Does the limelight see a target (TV)
             if (hasTarget){
                 lostTarget.reset();
                 var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
@@ -80,13 +80,13 @@ public class AlignAndShoot extends Command{
                 }
             }
             else {
-                if (lostTarget.hasElapsed(1)){
+                if (lostTarget.hasElapsed(1)){ //Waits 1 second before exiting the command, this is to stop camera flickers from stopping it
                     state = State.DONE;
                     //Add later some sort of warning that april tag not found
                 }
             }
 
-            shooter.setShooterSpeed(targetSpeed);
+            shooter.setShooterSpeed(targetSpeed); //Sets the shooter to the calculated speed
 
             //checks if robot is at the correction orientation and shooter is at speed
             if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
@@ -94,7 +94,7 @@ public class AlignAndShoot extends Command{
             }
             break;
 
-        case FEED:
+        case FEED: //Runs all of the motors required in the shooting sequence
             feeder.setFeederSpeed(Constants.FEED_POWER);
             hopper.setHopperSpeed(Constants.FEED_POWER);
             intake.setWheelSpeedPercentage(Constants.FEED_POWER);
@@ -109,7 +109,7 @@ public class AlignAndShoot extends Command{
     }
 
     @Override
-    public void end(boolean interrupted) {
+    public void end(boolean interrupted) { //stops all motors and resets april tag
         intake.stopWheel();
         shooter.stop();
         feeder.stop();
@@ -120,7 +120,7 @@ public class AlignAndShoot extends Command{
         state = State.DONE;
     }
 
-    @Override
+    @Override 
     public boolean isFinished() {
         return state == State.DONE; 
     }
