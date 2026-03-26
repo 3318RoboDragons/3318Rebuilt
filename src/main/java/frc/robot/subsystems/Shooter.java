@@ -59,22 +59,41 @@ public class Shooter extends SubsystemBase {
      * @param deltaDistance Horizontal Distance from shooter exit to hub aim point
      * 
      */
-    public double getTheoreticalRPM(double deltaDistance) {
+    public double getTheoreticalRPS(double deltaDistance) {
         final double distanceOffset = 0.0; // Increase to aim further than middle of hub
-        final double hoodAngleRadians = deg2rad(65); // from horizontal
-        final double deltaHeight = inch2met(Constants.HUB_HEIGHT) - inch2met(16);
-        final double g = 9.81;
-        final double flyWheelRadius = inch2met(4);
+        final double hoodAngleRadians = deg2rad(Constants.HOODANGLEDEGREES); // from horizontal
+        final double deltaHeight = inch2met(Constants.HUB_HEIGHT) - inch2met(Constants.SHOOTERHEIGHTINCHES);
 
         double shootingDistance = deltaDistance + distanceOffset;
 
-        double velocityTheoretical = (shootingDistance) / Math.cos(hoodAngleRadians) *
+        double velocity = (shootingDistance) / Math.cos(hoodAngleRadians) *
                 Math.sqrt(
-                        (-0.5 * g) / (deltaHeight - shootingDistance * Math.tan(hoodAngleRadians)));
+                        (-0.5 * Constants.g) / (deltaHeight - shootingDistance * Math.tan(hoodAngleRadians)));
 
-        double RPMTheoretical = velocityTheoretical / flyWheelRadius * 30.0 / (Math.PI);
+        double RPSTheoretical = velocity / (Constants.FLY_WHEEL_RADIUS * 2 * Math.PI);
 
-        return RPMTheoretical;
+        return RPSTheoretical;
+    }
+
+    /**
+     * @See 
+     * @param deltaDistance Horizontal Distance from shooter exit to hub aim point
+     * @return The necessary RPS based on physics and empirical data to make the shot
+     */
+    public double getCorrectedRPS(double deltaDistance) {
+        final double distanceOffset = 0.0; // Increase to aim further than middle of hub
+        final double hoodAngleRadians = deg2rad(Constants.HOODANGLEDEGREES); // from horizontal
+        final double deltaHeight = inch2met(Constants.HUB_HEIGHT) - inch2met(Constants.SHOOTERHEIGHTINCHES);
+
+        double shootingDistance = deltaDistance + distanceOffset;
+
+        double velocity = Constants.K1Offset * (shootingDistance) / Math.cos(hoodAngleRadians) *
+                Math.sqrt(
+                        (-0.5 * Constants.g) / (deltaHeight - Constants.K2Offset * shootingDistance * Math.tan(hoodAngleRadians)));
+
+        double RPS = velocity / (Constants.FLY_WHEEL_RADIUS * 2 * Math.PI);
+
+        return RPS;
     }
 
     /**

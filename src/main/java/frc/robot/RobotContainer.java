@@ -49,24 +49,24 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureControllerButtons();
-        configureWebCam();
+        // configureWebCam(); //Deprecated
 
         new HomeIntakeArm(intakeSubsystem).schedule();
     }
     
+    @Deprecated
+    // public void configureWebCam()
+    // {
+    //     UsbCamera camera = CameraServer.startAutomaticCapture(Constants.CAMERA_DEVICE_ID);
+    //     camera.setConnectionStrategy(VideoSource.ConnectionStrategy.kKeepOpen);
+    //     camera.setResolution(640, 480);
+    //     camera.setFPS(10);
 
-    public void configureWebCam()
-    {
-        UsbCamera camera = CameraServer.startAutomaticCapture(Constants.CAMERA_DEVICE_ID);
-        camera.setConnectionStrategy(VideoSource.ConnectionStrategy.kKeepOpen);
-        camera.setResolution(640, 480);
-        camera.setFPS(10);
-
-        if (camera != null) 
-        {
-            new VisionThread(camera, lastFrameTimeStamp ).start();
-        }
-    }
+    //     if (camera != null) 
+    //     {
+    //         new VisionThread(camera, lastFrameTimeStamp ).start();
+    //     }
+    // }
 
     public void configureControllerButtons() {
         

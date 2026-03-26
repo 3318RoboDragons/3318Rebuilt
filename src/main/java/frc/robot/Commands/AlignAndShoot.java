@@ -76,7 +76,7 @@ public class AlignAndShoot extends Command{
                 if (pose != null){
                     double x = pose.getX(); //Left/right
                     double z = pose.getZ(); //toward target
-                    targetSpeed = shooter.getTheoreticalRPM(Math.sqrt(x*x + z*z)); //calculates speed required to go into the hub
+                    targetSpeed = shooter.getCorrectedRPS(Math.sqrt(x*x + z*z)); //calculates speed required to go into the hub
                 }
             }
             else {

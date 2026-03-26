@@ -126,4 +126,14 @@ public final class Constants {
 
     //Hopper, Feeder, Intake speed during feeding
     public static final double FEED_POWER = 0.8;
+
+    //Shooter Correction Factors - adjust with more real world data
+    public static final double K1Offset = 4.06547;
+    public static final double K2Offset = 4.30649;
+
+    public static final double FLY_WHEEL_RADIUS = 4 * .0254;
+
+    public static final double g = 9.81;
+    public static final double SHOOTERHEIGHTINCHES = 16;
+    public static final double HOODANGLEDEGREES = 60;
 }
