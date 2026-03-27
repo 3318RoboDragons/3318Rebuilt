@@ -18,6 +18,9 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
 public class Robot extends TimedRobot {
   private static final String kDefaultAuto = "Default";
   private static final String kCustomAuto = "My Auto";
+  private static final String RightNeutral = "RightNeutralAuton";
+  private static final String LeftNeutral = "LeftNeutralAuton";
+  private static final String OnlyShoot = "OnlyShootBalls";
   private String m_autoSelected;
   private final SendableChooser<String> m_chooser = new SendableChooser<>();
   private RobotContainer robotContainer;
@@ -28,7 +31,9 @@ public class Robot extends TimedRobot {
    */
   public Robot() {
     m_chooser.setDefaultOption("Default Auto", kDefaultAuto);
-    m_chooser.addOption("My Auto", kCustomAuto);
+    m_chooser.addOption("RightNeutralAuton", RightNeutral);
+    m_chooser.addOption("LeftNeutralAuton", LeftNeutral);
+    m_chooser.addOption("OnlyShootBalls", OnlyShoot);
     SmartDashboard.putData("Auto choices", m_chooser);
   }
 

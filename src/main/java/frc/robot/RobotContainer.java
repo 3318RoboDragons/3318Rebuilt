@@ -28,6 +28,8 @@ import frc.robot.subsystems.VisionEstimation;
 import java.util.concurrent.atomic.AtomicReference;
 
 import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
+import com.pathplanner.lib.auto.NamedCommands;
+
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.Commands.SpinIntakeWheelMotor;
@@ -64,6 +66,14 @@ public class RobotContainer {
         // configureWebCam(); //Deprecated
 
         new HomeIntakeArm(intakeSubsystem).schedule();
+        NamedCommands.registerCommand("AutoShootBalls", new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera)
+                                                        .withTimeout(5.0)
+        );
+        NamedCommands.registerCommand("ManualShoot", new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)
+                                                        .withTimeout(5.0));
+        NamedCommands.registerCommand("IntakeArmDown", new MoveIntakeArmDown(intakeSubsystem));
+        NamedCommands.registerCommand("Intake", new SpinIntakeWheelMotor(intakeSubsystem, -0.5)
+                                                                .withTimeout(3.0));
     }
     
     @Deprecated

@@ -140,4 +140,7 @@ public final class Constants {
     public static final double g = 9.81;
     public static final double SHOOTERHEIGHTINCHES = 16;
     public static final double HOODANGLEDEGREES = 60;
+
+
+
 }

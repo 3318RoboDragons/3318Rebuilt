@@ -18,7 +18,7 @@ public class SpinIntakeWheelMotor extends Command {
 
     @Override
     public void execute() {
-        intakeSubsystem.setWheelSpeedPercentage(-1*joystick.getRightY());
+        intakeSubsystem.setWheelSpeedPercentage(speed);
     }
 
     @Override

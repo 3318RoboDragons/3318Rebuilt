@@ -8,20 +8,20 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 13.238032098219119,
-        "y": 7.354575395209371
+        "x": 13.56249666221981,
+        "y": 6.996533307375819
       },
       "isLocked": false,
       "linkedName": "RedTrench"
     },
     {
       "anchor": {
-        "x": 14.0,
-        "y": 4.041
+        "x": 13.56191155492154,
+        "y": 5.969329529243937
       },
       "prevControl": {
-        "x": 14.240316444902385,
-        "y": 3.9720942215087973
+        "x": 13.718378425289709,
+        "y": 6.959105659245612
       },
       "nextControl": null,
       "isLocked": false,
@@ -42,7 +42,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 53.13010235415605
   },
   "reversed": false,
   "folder": "Gainsville",
