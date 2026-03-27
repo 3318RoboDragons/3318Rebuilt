@@ -1,6 +1,6 @@
 package frc.robot;
 
-
+import java.util.List;
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.cscore.UsbCamera;
 import edu.wpi.first.cscore.VideoSource;
@@ -8,6 +8,12 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.LimelightHelpers;
+import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.targeting.PhotonTrackedTarget;
+import org.photonvision.EstimatedRobotPose;
+
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
@@ -17,6 +23,7 @@ import frc.robot.subsystems.Hopper;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.VisionEstimation;
 
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -39,6 +46,9 @@ public class RobotContainer {
     private final Hopper hopperSubsystem = new Hopper();
     private final Shooter shooterSubsystem = new Shooter();
     private final Feeder feederSubsystem = new Feeder();
+
+    private final PhotonCamera camera = new PhotonCamera(Constants.PHOTON_NAME);
+    private final VisionEstimation photonVisionEstimator = new VisionEstimation(camera);
 
     public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
@@ -73,7 +83,7 @@ public class RobotContainer {
         //Manual Shooter, set at 53 RPS
         operator.y().whileTrue(new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)); 
         //Auto Align and Shoot
-        operator.x().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive));
+        operator.x().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera));
         
         
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
@@ -81,13 +91,29 @@ public class RobotContainer {
         operator.rightBumper().whileTrue(new HomeIntakeArm(intakeSubsystem)); //CHANGE BUTTONNN
         operator.rightTrigger().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
 
-        //THEORETICAL, if works should lock robot to face towards april tag
-        driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
-                drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-                    .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-                    .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
-            )
-        );
+        //Deprecated, limelight
+        // driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
+        //      drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+        //      .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+        //      .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+        //      )
+        // ); 
+
+        //test
+        driver.rightTrigger().whileTrue(drivetrain.applyRequest(() -> {
+            var results = camera.getAllUnreadResults();
+            PhotonTrackedTarget target = null;
+            for(var result: results){
+                if (result.hasTargets()){
+                    target = result.getBestTarget();
+                }
+            }
+              return drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+              .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+              .withRotationalRate(target.getYaw() * -Constants.TX_ROTATIONAL_SPEED); // Locks rotation towards april tag
+            })
+        ); 
+
 
         driver.a().whileTrue(drivetrain.applyRequest(() -> brake));
         driver.b().whileTrue(drivetrain.applyRequest(() ->
@@ -127,4 +153,5 @@ public class RobotContainer {
 
         // drivetrain.registerTelemetry(logger::telemeterize);
     }
+
 }

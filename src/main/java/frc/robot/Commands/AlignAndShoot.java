@@ -8,6 +8,11 @@ import edu.wpi.first.wpilibj.Timer;
 import frc.robot.LimelightHelpers;
 import frc.robot.Constants;
 
+import org.photonvision.PhotonCamera;
+import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.EstimatedRobotPose;
+
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Feeder;
@@ -19,6 +24,7 @@ public class AlignAndShoot extends Command{
     private final Hopper hopper;
     private final Feeder feeder;
     private final Shooter shooter;
+    private final PhotonCamera camera;
     private final CommandSwerveDrivetrain drivetrain;
     private final SwerveRequest.FieldCentric drive;
 
@@ -28,13 +34,14 @@ public class AlignAndShoot extends Command{
     private Timer lostTarget = new Timer();
     double targetSpeed = Constants.MANUAL_SHOOTER_SPEED;
 
-    public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive) {
+    public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive, PhotonCamera camera) {
         this.intake = intake;
         this.hopper = hopper;
         this.feeder = feeder;
         this.shooter = shooter;
         this.drivetrain = drivetrain;
         this.drive = drive;
+        this.camera = camera;
 
         addRequirements(intake, hopper, feeder, shooter, drivetrain);
     }
@@ -44,7 +51,7 @@ public class AlignAndShoot extends Command{
         timer.reset();
         lostTarget.reset();
         state = State.CLEAR;
-        LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags
+        //LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags, limelight
         timer.start();
         lostTarget.start();
     }
@@ -63,10 +70,12 @@ public class AlignAndShoot extends Command{
             break;
 
         case PREPARE: //Aligns the bot with the hub and spins the shooter motors up to speed
+            
             drivetrain.setControl(
                 drive.withVelocityX(0) 
                     .withVelocityY(0) 
-                    .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+                    .withRotationalRate(1)
+                    //.withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
             );
 
             boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME); //Does the limelight see a target (TV)
@@ -115,7 +124,7 @@ public class AlignAndShoot extends Command{
         feeder.stop();
         hopper.stop();
 
-        LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.POSE_PIPELINE_INDEX); //resets to looking for all tags
+        //LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.POSE_PIPELINE_INDEX); //resets to looking for all tags
 
         state = State.DONE;
     }

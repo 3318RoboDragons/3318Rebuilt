@@ -29,7 +29,12 @@ import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import frc.robot.Constants;
 import frc.robot.LimelightHelpers;
+import frc.robot.RobotContainer;
 import frc.robot.subsystems.TunerConstants.TunerSwerveDrivetrain;
+import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.EstimatedRobotPose;
 /**
  * Class that extends the Phoenix 6 SwerveDrivetrain class and implements
  * Subsystem so it can easily be used in command-based projects.
@@ -38,6 +43,7 @@ import frc.robot.subsystems.TunerConstants.TunerSwerveDrivetrain;
  * https://v6.docs.ctr-electronics.com/en/stable/docs/tuner/tuner-swerve/index.html
  */
 public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Subsystem {
+    private final VisionEstimation visionEstimator;
     private static final double kSimLoopPeriod = 0.004; // 4 ms
     private Notifier m_simNotifier = null;
     private double m_lastSimTime;
@@ -129,9 +135,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
      */
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
+        VisionEstimation visionEstimator,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, modules);
+        this.visionEstimator = visionEstimator;
 
         SmartDashboard.putData("Field", field); //Sends the field information to the dashboard
 
@@ -156,9 +164,11 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
+        VisionEstimation visionEstimator,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, odometryUpdateFrequency, modules);
+        this.visionEstimator = visionEstimator;
         if (Utils.isSimulation()) {
             startSimThread();
         }
@@ -186,11 +196,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public CommandSwerveDrivetrain(
         SwerveDrivetrainConstants drivetrainConstants,
         double odometryUpdateFrequency,
+        VisionEstimation visionEstimator,
         Matrix<N3, N1> odometryStandardDeviation,
         Matrix<N3, N1> visionStandardDeviation,
         SwerveModuleConstants<?, ?, ?>... modules
     ) {
         super(drivetrainConstants, odometryUpdateFrequency, odometryStandardDeviation, visionStandardDeviation, modules);
+        this.visionEstimator = visionEstimator;
         if (Utils.isSimulation()) {
             startSimThread();
         }
@@ -248,6 +260,8 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 m_hasAppliedOperatorPerspective = true;
             });
         }
+        
+        //limelight, deprecated
         if(LimelightHelpers.getTV(Constants.LIMELIGHT_NAME))
         {
             double latency = LimelightHelpers.getLatency_Capture(Constants.LIMELIGHT_NAME) + LimelightHelpers.getLatency_Pipeline(Constants.LIMELIGHT_NAME);
@@ -255,6 +269,18 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             addVisionMeasurement(LimelightHelpers.getBotPose2d(Constants.LIMELIGHT_NAME), timestamp);
         }
         
+        //Generated, theoretically fuses the two poses together
+        Optional<EstimatedRobotPose> visionEst = visionEstimator.visionEstimationUpdate();
+
+        visionEst.ifPresent(est -> {
+            Pose2d visionPose = est.estimatedPose.toPose2d();
+            double timestamp = est.timestampSeconds;  // PhotonVision-provided timestamp
+            Matrix<N3, N1> stdDevs = visionEstimator.getEstimationStdDevs();
+
+            // Add the vision measurement to the swerve Kalman filter
+            addVisionMeasurement(visionPose, timestamp, stdDevs);
+        });
+
         field.setRobotPose(getState().Pose); //Updates the field map with robot pose
         
     }

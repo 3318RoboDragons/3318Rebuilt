@@ -112,10 +112,14 @@ public final class Constants {
 
     // ---- Limelight Info ----
     // 1/TX when april tag is barely within view
-    public static final double TX_ROTATIONAL_SPEED = 3;
+    public static final double TX_ROTATIONAL_SPEED = 2;
     public static final String LIMELIGHT_NAME = "limelight";
     public static final int POSE_PIPELINE_INDEX = 0;
     public static final int HUB_PIPELINE_INDEX = 1;
+
+    //Photon Vision
+    public static final String PHOTON_NAME = "camera";
+
 
     //Manual shooter speed
     public static final double MANUAL_SHOOTER_SPEED = 53.0;
