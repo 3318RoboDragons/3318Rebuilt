@@ -2,6 +2,8 @@ package frc.robot;
 
 import edu.wpi.first.apriltag.AprilTagFieldLayout;
 import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation2d;
@@ -140,4 +142,8 @@ public final class Constants {
     public static final double g = 9.81;
     public static final double SHOOTERHEIGHTINCHES = 16;
     public static final double HOODANGLEDEGREES = 60;
+
+    public static final Pose2d HUB_CORDS = new Pose2d(3.49885, 0, new Rotation2d()); //  137.75 in
+
+    public static final double POSE_ALIGN_GAIN = 0.1;
 }

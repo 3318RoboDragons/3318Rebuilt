@@ -1,9 +1,12 @@
 package frc.robot;
 
+import static edu.wpi.first.units.Units.Rotation;
+
 import java.util.List;
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.cscore.UsbCamera;
 import edu.wpi.first.cscore.VideoSource;
+import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
@@ -16,6 +19,7 @@ import org.photonvision.EstimatedRobotPose;
 
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.TunerConstants;
@@ -64,6 +68,7 @@ public class RobotContainer {
         // configureWebCam(); //Deprecated
 
         new HomeIntakeArm(intakeSubsystem).schedule();
+        
     }
     
     @Deprecated
@@ -118,6 +123,25 @@ public class RobotContainer {
               .withRotationalRate(target.getYaw() * -Constants.TX_ROTATIONAL_SPEED); // Locks rotation towards april tag
             })
         ); 
+
+        driver.rightBumper().whileTrue(drivetrain.applyRequest(() -> {
+            Pose2d swervePose = drivetrain.getState().Pose;
+            double botRotation = drivetrain.getRotation3d().toRotation2d().getRadians();
+
+            double targetTheta =0.0;
+            try{
+                targetTheta = Math.atan( (swervePose.getY()-Constants.HUB_CORDS.getY()) / (swervePose.getX() - Constants.HUB_CORDS.getX())) + ((Constants.HUB_CORDS.getX() - swervePose.getX() < 0)? Math.PI : 0);
+            }
+            catch(Exception e)
+            {
+            }
+
+              return drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+              .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+              .withRotationalRate((targetTheta - botRotation) * Constants.POSE_ALIGN_GAIN); // Locks rotation towards april tag
+            })
+        ); 
+
 
 
         driver.a().whileTrue(drivetrain.applyRequest(() -> brake));
