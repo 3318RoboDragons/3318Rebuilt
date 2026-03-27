@@ -31,9 +31,11 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 
 import frc.robot.Commands.SpinIntakeWheelMotor;
+import frc.robot.Commands.TuneShoot;
 import frc.robot.Commands.ManualShoot;
 import frc.robot.Commands.AlignAndShoot;
 import frc.robot.Commands.HomeIntakeArm;
+import frc.robot.Commands.ManualFeed;
 import frc.robot.Commands.MoveIntakeArmDown;
 
 public class RobotContainer {
@@ -81,15 +83,18 @@ public class RobotContainer {
     public void configureControllerButtons() {
         
         //Manual Shooter, set at 53 RPS
-        operator.y().whileTrue(new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)); 
+        operator.rightBumper().whileTrue(new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)); 
         //Auto Align and Shoot
-        operator.x().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera));
+        operator.rightTrigger().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera));
         
-        
-        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5));
+        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.5)); //Outtake
+        operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5)); //Intake
 
-        operator.rightBumper().whileTrue(new HomeIntakeArm(intakeSubsystem)); //CHANGE BUTTONNN
-        operator.rightTrigger().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
+        operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem)); //CHANGE BUTTONNN
+        operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
+
+        operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
+        operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
 
         //Deprecated, limelight
         // driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->

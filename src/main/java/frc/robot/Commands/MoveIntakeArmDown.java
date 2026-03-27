@@ -31,7 +31,9 @@ public class MoveIntakeArmDown extends Command {
     }
 
     @Override
-    public void execute() {}
+    public void execute() {
+        
+    }
 
     @Override
     public boolean isFinished() {
