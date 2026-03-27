@@ -4,13 +4,20 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import frc.robot.LimelightHelpers;
 import frc.robot.Constants;
 
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
+
+import java.util.Optional;
+
 import org.photonvision.EstimatedRobotPose;
 
 import frc.robot.subsystems.Intake;
@@ -30,6 +37,7 @@ public class AlignAndShoot extends Command{
 
     private enum State {CLEAR, PREPARE, FEED, DONE}
     private State state;
+    private Pose2d hubCoords = null;
     private Timer timer = new Timer();
     private Timer lostTarget = new Timer();
     double targetSpeed = Constants.MANUAL_SHOOTER_SPEED;
@@ -54,6 +62,7 @@ public class AlignAndShoot extends Command{
         //LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags, limelight
         timer.start();
         lostTarget.start();
+        findHubCoords();
     }
 
     @Override
@@ -132,5 +141,17 @@ public class AlignAndShoot extends Command{
     @Override 
     public boolean isFinished() {
         return state == State.DONE; 
+    }
+
+    //find the alliance color and set the specific hub coords
+    public void findHubCoords(){
+        Optional<Alliance> alliance = DriverStation.getAlliance();
+        if (alliance.isPresent()) {
+            hubCoords = (alliance.get() == Alliance.Red) ? Constants.RED_HUB_CORDS : Constants.BLUE_HUB_CORDS;
+        }
+    }
+
+    public double calcRotation(){
+        return 0;
     }
 }

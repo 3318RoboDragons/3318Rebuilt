@@ -99,7 +99,7 @@ public final class Constants {
     public static final int CAMERA_OVERLAY_STREAM_PORT = 1182;
     public static final Transform3d CAMERATOROBOTLOCATION = new Transform3d(new Translation3d(0, 9, 16.5), new Rotation3d(0, 10.5, 0)); //TODO
 
-     public static final int APRILTAG_NUM_THREADS = 2;
+    public static final int APRILTAG_NUM_THREADS = 2;
     public static final float APRILTAG_QUAD_DECIMATE = 1.0f;
     public static final float APRILTAG_QUAD_SIGMA = 0.0f;
     public static final double APRILTAG_DECODE_SHARPENING = 0.25;
@@ -114,7 +114,7 @@ public final class Constants {
 
     // ---- Limelight Info ----
     // 1/TX when april tag is barely within view
-    public static final double TX_ROTATIONAL_SPEED = 2;
+    public static final double TX_ROTATIONAL_SPEED = 0.5;
     public static final String LIMELIGHT_NAME = "limelight";
     public static final int POSE_PIPELINE_INDEX = 0;
     public static final int HUB_PIPELINE_INDEX = 1;
@@ -143,7 +143,8 @@ public final class Constants {
     public static final double SHOOTERHEIGHTINCHES = 16;
     public static final double HOODANGLEDEGREES = 60;
 
-    public static final Pose2d HUB_CORDS = new Pose2d(3.49885, 0, new Rotation2d()); //  137.75 in
+    public static final Pose2d RED_HUB_CORDS = new Pose2d(3.49885, 0, new Rotation2d()); //  137.75 in
+    public static final Pose2d BLUE_HUB_CORDS = new Pose2d(-3.49885, 0, new Rotation2d()); //  137.75 in
 
-    public static final double POSE_ALIGN_GAIN = 0.1;
+    public static final double POSE_ALIGN_GAIN = 3;
 }

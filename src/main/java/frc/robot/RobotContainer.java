@@ -6,6 +6,7 @@ import java.util.List;
 import edu.wpi.first.cameraserver.CameraServer;
 import edu.wpi.first.cscore.UsbCamera;
 import edu.wpi.first.cscore.VideoSource;
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
@@ -111,14 +112,15 @@ public class RobotContainer {
         operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
 
         //Deprecated, limelight
-        // driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
-        //      drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-        //      .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-        //      .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
-        //      )
-        // ); 
+         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
+              drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+              .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+              .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+              )
+         ); 
 
         //test
+        /* 
         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() -> {
             var results = camera.getAllUnreadResults();
             PhotonTrackedTarget target = null;
@@ -132,22 +134,33 @@ public class RobotContainer {
               .withRotationalRate(target.getYaw() * -Constants.TX_ROTATIONAL_SPEED); // Locks rotation towards april tag
             })
         ); 
+        */
 
         driver.rightBumper().whileTrue(drivetrain.applyRequest(() -> {
             Pose2d swervePose = drivetrain.getState().Pose;
-            double botRotation = drivetrain.getRotation3d().toRotation2d().getRadians();
+            double botRotation = drivetrain.getState().Pose.getRotation().getRadians();
 
-            double targetTheta =0.0;
+            double tolerance = 0.1;
+            double targetTheta = 0.0;
+            double minimum = 1;
             try{
-                targetTheta = Math.atan( (swervePose.getY()-Constants.HUB_CORDS.getY()) / (swervePose.getX() - Constants.HUB_CORDS.getX())) + ((Constants.HUB_CORDS.getX() - swervePose.getX() < 0)? Math.PI : 0);
+                targetTheta = Math.atan( (swervePose.getY()-Constants.RED_HUB_CORDS.getY()) / (swervePose.getX() - Constants.RED_HUB_CORDS.getX())) + ((Constants.RED_HUB_CORDS.getX() - swervePose.getX() < 0)? Math.PI : 0);
+                targetTheta = MathUtil.angleModulus(targetTheta);
             }
             catch(Exception e)
             {
             }
-
+                double correctionTheta = MathUtil.angleModulus(targetTheta-botRotation);
+                double output = correctionTheta * Constants.POSE_ALIGN_GAIN;
+                if(Math.abs(correctionTheta) > tolerance)
+                {
+                    output+= Math.copySign(minimum, correctionTheta);
+                }
+                SmartDashboard.putNumber("Target", targetTheta);
+                SmartDashboard.putNumber("BotRot", botRotation);
               return drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
               .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-              .withRotationalRate((targetTheta - botRotation) * Constants.POSE_ALIGN_GAIN); // Locks rotation towards april tag
+              .withRotationalRate(MathUtil.clamp(output, -1, 2.5)); // Locks rotation towards april tag
             })
         ); 
 
