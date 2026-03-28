@@ -13,13 +13,18 @@ import edu.wpi.first.math.util.Units;
 
 public final class Constants {
     //CAN IDS
+    public static final int CANivore_ID = 21;
     public static final int PIGEON_ID = 13;
+
     public static final int INTAKE_ARM_NEO_ID = 14;
-    public static final int INTAKE_WHEEL_KRAKEN_ID = 15; 
-    public static final int LEFT_SHOOTER_KRAKEN_ID = 16; 
-    public static final int RIGHT_SHOOTER_KRAKEN_ID = 17;
-    public static final int FEEDER_SHOOTER_NEO_ID = 18; 
-    public static final int HOPPER_NEO_ID = 19; 
+    public static final int INTAKE_WHEEL_KRAKEN_ID_LEFT = 15;
+    public static final int INTAKE_WHEEL_KRAKEN_ID_RIGHT = 16;
+
+    public static final int LEFT_SHOOTER_KRAKEN_ID = 17; 
+    public static final int RIGHT_SHOOTER_KRAKEN_ID = 18;
+
+    public static final int FEEDER_SHOOTER_NEO_ID = 19; 
+    public static final int HOPPER_NEO_ID = 20; 
 
     public static final int FRONT_LEFT_DRIVE_ID = 3;
     public static final int FRONT_LEFT_STEER_ID = 4;
@@ -27,7 +32,7 @@ public final class Constants {
 
     public static final int FRONT_RIGHT_DRIVE_ID = 1;
     public static final int FRONT_RIGHT_STEER_ID = 2;
-    public static final int FRONT_RIGHT_CANCODER_ID = 10;
+    public static final int FRONT_RIGHT_CANCODER_ID = 9;
 
     public static final int BACK_LEFT_DRIVE_ID = 7;
     public static final int BACK_LEFT_STEER_ID = 8;

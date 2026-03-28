@@ -11,6 +11,8 @@ import com.revrobotics.spark.SparkClosedLoopController;
 
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.controls.DutyCycleOut;
+import com.ctre.phoenix6.controls.Follower;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.wpilibj.DigitalInput;
 import edu.wpi.first.math.filter.Debouncer;
@@ -20,7 +22,8 @@ import frc.robot.Constants;
 
 public class Intake extends SubsystemBase {
     private final SparkMax intakeArmMotor;
-    private final TalonFX intakeWheelMotor;
+    private final TalonFX intakeWheelMotorLeft;
+    private final TalonFX intakeWheelMotorRight;
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
     private final RelativeEncoder encoder;
@@ -41,7 +44,8 @@ public class Intake extends SubsystemBase {
         cSparkMaxConfig.closedLoop.pid(0.2,0,0);
         intakeArmMotor.configure(cSparkMaxConfig,ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
-        intakeWheelMotor = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID); // kraken
+        intakeWheelMotorLeft = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_LEFT); // kraken
+        intakeWheelMotorRight = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_RIGHT);
         SparkMaxConfig armConfig = new SparkMaxConfig();
 
         armConfig
@@ -52,6 +56,9 @@ public class Intake extends SubsystemBase {
                 armConfig,
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
+        
+        //setting rightIntakeWheelMotor as a follower of LeftIntakeWheelMotor
+        intakeWheelMotorRight.setControl(new Follower(Constants.INTAKE_WHEEL_KRAKEN_ID_LEFT, MotorAlignmentValue.Opposed));
     }
 
     // neo methods (arm)
@@ -81,18 +88,19 @@ public class Intake extends SubsystemBase {
 
     // kraken methods (flywheel)
     public void setWheelSpeedPercentage(double speed) {
-        intakeWheelMotor.setControl(percentageSpeed.withOutput(speed));
+        intakeWheelMotorLeft.setControl(percentageSpeed.withOutput(speed));
     }
 
     public void stopWheel() {
-        intakeWheelMotor.setControl(percentageSpeed.withOutput(0));
+        intakeWheelMotorLeft.setControl(percentageSpeed.withOutput(0));
     }
 
     @Override
     public void periodic()
     {
         SmartDashboard.putNumber("IntakeLifterPos:", intakeArmMotor.getEncoder().getPosition());
-        SmartDashboard.putNumber("IntakeVel:", intakeWheelMotor.getVelocity().getValueAsDouble());
+        SmartDashboard.putNumber("IntakeWheelLeftVelocity:", intakeWheelMotorLeft.getVelocity().getValueAsDouble());
+        SmartDashboard.putNumber("IntakeWheelRightVelocity:", intakeWheelMotorRight.getVelocity().getValueAsDouble());
     }
 
     public boolean getHallEffectSensorState()

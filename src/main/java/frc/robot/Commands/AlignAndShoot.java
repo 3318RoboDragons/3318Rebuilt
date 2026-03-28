@@ -4,9 +4,11 @@ import edu.wpi.first.wpilibj2.command.Command;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 
+import edu.wpi.first.math.MathUtil;
 import edu.wpi.first.math.geometry.Pose2d;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import frc.robot.LimelightHelpers;
@@ -15,6 +17,7 @@ import frc.robot.Constants;
 import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
+import org.photonvision.targeting.PhotonTrackedTarget;
 
 import java.util.Optional;
 
@@ -62,7 +65,7 @@ public class AlignAndShoot extends Command{
         //LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags, limelight
         timer.start();
         lostTarget.start();
-        findHubCoords();
+        hubCoords = findHubCoords();
     }
 
     @Override
@@ -79,23 +82,35 @@ public class AlignAndShoot extends Command{
             break;
 
         case PREPARE: //Aligns the bot with the hub and spins the shooter motors up to speed
-            
+
+            //locks the translational movement and turns the robot towards the hub
             drivetrain.setControl(
                 drive.withVelocityX(0) 
                     .withVelocityY(0) 
                     .withRotationalRate(1)
-                    //.withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+                    .withRotationalRate(calcRotation()) // Locks rotation towards april tag
             );
+        
 
-            boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME); //Does the limelight see a target (TV)
+            //boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME); //Does the limelight see a target (TV)
+            var results = camera.getAllUnreadResults();
+            boolean hasTarget = false;
+            PhotonTrackedTarget target = null;
+            for (var result : results) {
+                if (result.hasTargets()){
+                    hasTarget = true;
+                    target = result.getBestTarget();
+                }
+            }
             if (hasTarget){
                 lostTarget.reset();
-                var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
-                if (pose != null){
-                    double x = pose.getX(); //Left/right
-                    double z = pose.getZ(); //toward target
-                    targetSpeed = shooter.getCorrectedRPS(Math.sqrt(x*x + z*z)); //calculates speed required to go into the hub
-                }
+                targetSpeed = shooter.getCorrectedRPS(calcSpeed());
+                // var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
+                // if (pose != null){
+                //     double x = pose.getX(); //Left/right
+                //     double z = pose.getZ(); //toward target
+                //     targetSpeed = shooter.getCorrectedRPS(Math.sqrt(x*x + z*z)); //calculates speed required to go into the hub
+                // }
             }
             else {
                 if (lostTarget.hasElapsed(1)){ //Waits 1 second before exiting the command, this is to stop camera flickers from stopping it
@@ -107,9 +122,21 @@ public class AlignAndShoot extends Command{
             shooter.setShooterSpeed(targetSpeed); //Sets the shooter to the calculated speed
 
             //checks if robot is at the correction orientation and shooter is at speed
-            if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
+            if (Math.abs(target.getYaw()) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
                 state = State.FEED;
             }
+
+            // if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
+            //     state = State.FEED;
+            // }
+
+            //limelight code
+            // drivetrain.setControl(
+            //     drive.withVelocityX(0) 
+            //         .withVelocityY(0) 
+            //         .withRotationalRate(1)
+            //         //.withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+            // );
             break;
 
         case FEED: //Runs all of the motors required in the shooting sequence
@@ -143,15 +170,50 @@ public class AlignAndShoot extends Command{
         return state == State.DONE; 
     }
 
+    // --- Helper Methods ---
+    
     //find the alliance color and set the specific hub coords
-    public void findHubCoords(){
+    public Pose2d findHubCoords(){
         Optional<Alliance> alliance = DriverStation.getAlliance();
+        Pose2d hub = null;
         if (alliance.isPresent()) {
-            hubCoords = (alliance.get() == Alliance.Red) ? Constants.RED_HUB_CORDS : Constants.BLUE_HUB_CORDS;
+            hub = (alliance.get() == Alliance.Red) ? Constants.RED_HUB_CORDS : Constants.BLUE_HUB_CORDS;
         }
+        return hub;
     }
 
+    //calculates the angle the bot needs to turn at to face the hub, uses the bot's internal pose and odometry
     public double calcRotation(){
-        return 0;
+        Pose2d swervePose = drivetrain.getState().Pose;
+        double botRotation = drivetrain.getState().Pose.getRotation().getRadians();
+        double targetTheta = Math.PI / 2.0; //the only time this won't be correctly set is when the target angle is pi/2 or -pi/2 b/c of divide by 0
+
+        try{
+            targetTheta = Math.atan( (swervePose.getY()-hubCoords.getY()) / (swervePose.getX() - hubCoords.getX())) + ((hubCoords.getX() - swervePose.getX() < 0)? Math.PI : 0);
+        }
+        catch(Exception e)
+        {
+        }
+            double correctionTheta = MathUtil.angleModulus(targetTheta-botRotation);
+            double output = correctionTheta * Constants.POSE_ALIGN_GAIN;
+            if(Math.abs(correctionTheta) > Constants.ALIGN_ANGLE_TOLERANCE)
+            {
+                output+= Math.copySign(Constants.ALIGN_MINIMUM__ROTATION_SPEED, correctionTheta);
+            }
+            else
+            {
+                output = 0; //don't move if below tolerance
+            }
+            SmartDashboard.putNumber("Target", targetTheta);
+            SmartDashboard.putNumber("BotRot", botRotation);
+        return MathUtil.clamp(output, -Constants.ALIGN_MAXIMUM_ROTATION_SPEED, Constants.ALIGN_MAXIMUM_ROTATION_SPEED);
+    }
+
+    public double calcSpeed(){
+        Pose2d swervePose = drivetrain.getState().Pose;
+        double xOffSet = swervePose.getX() - hubCoords.getX();
+        double yOffSet = swervePose.getY() - hubCoords.getY();
+        double distance = Math.sqrt(xOffSet * xOffSet + yOffSet * yOffSet);
+        return distance;
     }
 }

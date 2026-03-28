@@ -1,8 +1,10 @@
 package frc.robot.subsystems;
 
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
+import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.signals.MotorAlignmentValue;
 
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -37,16 +39,16 @@ public class Shooter extends SubsystemBase {
 
         rightShooterMotor.getConfigurator().apply(shooterConfig);
         leftShooterMotor.getConfigurator().apply(shooterConfig);
-        
+
+        //setting rightShooterMotor as a follower of LeftShooterMotor
+        rightShooterMotor.setControl(new Follower(Constants.LEFT_SHOOTER_KRAKEN_ID, MotorAlignmentValue.Opposed));
     }
 
     public void setShooterSpeed(double speed) { //SPEED IN RPS
-        rightShooterMotor.setControl(shooterVelocityRequest.withVelocity(-speed));
         leftShooterMotor.setControl(shooterVelocityRequest.withVelocity(speed));
     }
 
     public void stop() {
-        rightShooterMotor.setControl(shooterVelocityRequest.withVelocity(0));
         leftShooterMotor.setControl(shooterVelocityRequest.withVelocity(0));
     }
 

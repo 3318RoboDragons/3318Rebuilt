@@ -17,7 +17,7 @@ import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 import org.photonvision.EstimatedRobotPose;
-
+import com.ctre.phoenix6.CANBus;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
@@ -55,11 +55,12 @@ public class RobotContainer {
     private final Hopper hopperSubsystem = new Hopper();
     private final Shooter shooterSubsystem = new Shooter();
     private final Feeder feederSubsystem = new Feeder();
+    private final CANBus driveTrainCanBus = new CANBus("drivetrain");
 
     private final PhotonCamera camera = new PhotonCamera(Constants.PHOTON_NAME);
     private final VisionEstimation VisionEstimator = new VisionEstimation(camera);
 
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain(VisionEstimator);
+    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain(VisionEstimator, driveTrainCanBus);
     private final SwerveRequest.FieldCentric drive = new SwerveRequest.FieldCentric()
             .withDeadband(Constants.MAX_TRANSLATION_MPS * 0.2).withRotationalDeadband(Constants.MAX_ROTATION_RADPS * 0.1) // Add a 10% deadband
             .withDriveRequestType(DriveRequestType.OpenLoopVoltage); // Use open-loop control for drive motors
