@@ -105,8 +105,8 @@ public class RobotContainer {
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.5)); //Outtake
         operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5)); //Intake
 
-        operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem)); //CHANGE BUTTONNN
-        operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); //CHANGE BUTTONNN
+        operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
+        operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
 
         operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
         operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
@@ -139,28 +139,29 @@ public class RobotContainer {
         driver.rightBumper().whileTrue(drivetrain.applyRequest(() -> {
             Pose2d swervePose = drivetrain.getState().Pose;
             double botRotation = drivetrain.getState().Pose.getRotation().getRadians();
+            double targetTheta = Math.PI / 2.0; //the only time this won't be correctly set is when the target angle is pi/2 or -pi/2 b/c of divide by 0
 
-            double tolerance = 0.1;
-            double targetTheta = 0.0;
-            double minimum = 1;
             try{
                 targetTheta = Math.atan( (swervePose.getY()-Constants.RED_HUB_CORDS.getY()) / (swervePose.getX() - Constants.RED_HUB_CORDS.getX())) + ((Constants.RED_HUB_CORDS.getX() - swervePose.getX() < 0)? Math.PI : 0);
-                targetTheta = MathUtil.angleModulus(targetTheta);
             }
             catch(Exception e)
             {
             }
                 double correctionTheta = MathUtil.angleModulus(targetTheta-botRotation);
                 double output = correctionTheta * Constants.POSE_ALIGN_GAIN;
-                if(Math.abs(correctionTheta) > tolerance)
+                if(Math.abs(correctionTheta) > Constants.ALIGN_ANGLE_TOLERANCE)
                 {
-                    output+= Math.copySign(minimum, correctionTheta);
+                    output+= Math.copySign(Constants.ALIGN_MINIMUM__ROTATION_SPEED, correctionTheta);
+                }
+                else
+                {
+                    output = 0; //don't move if below tolerance
                 }
                 SmartDashboard.putNumber("Target", targetTheta);
                 SmartDashboard.putNumber("BotRot", botRotation);
-              return drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-              .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-              .withRotationalRate(MathUtil.clamp(output, -1, 2.5)); // Locks rotation towards april tag
+              return drive.withVelocityX(driver.getLeftY() * Constants.ALIGN_MAXIXMUM_TRANSLATION_SPEED) // Drive forward with negative Y (forward)
+              .withVelocityY(driver.getLeftX() * Constants.ALIGN_MAXIXMUM_TRANSLATION_SPEED) // Drive left with negative X (left)
+              .withRotationalRate(MathUtil.clamp(output, -Constants.ALIGN_MAXIMUM_ROTATION_SPEED, Constants.ALIGN_MAXIMUM_ROTATION_SPEED)); // Locks rotation towards april tag
             })
         ); 
 

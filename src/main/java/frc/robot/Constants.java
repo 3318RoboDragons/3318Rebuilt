@@ -147,4 +147,8 @@ public final class Constants {
     public static final Pose2d BLUE_HUB_CORDS = new Pose2d(-3.49885, 0, new Rotation2d()); //  137.75 in
 
     public static final double POSE_ALIGN_GAIN = 3;
+    public static final double ALIGN_MINIMUM__ROTATION_SPEED = 1; //radian per second
+    public static final double ALIGN_MAXIMUM_ROTATION_SPEED = 3; // radians per second
+    public static final double ALIGN_MAXIXMUM_TRANSLATION_SPEED = 0.5; // meters per second
+    public static final double ALIGN_ANGLE_TOLERANCE = 0.1; //radians
 }
