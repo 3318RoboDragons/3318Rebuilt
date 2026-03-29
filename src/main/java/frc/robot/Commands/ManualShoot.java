@@ -29,7 +29,6 @@ public class ManualShoot extends Command{
         addRequirements(intake, hopper, feeder, shooter);
     }
 
-
     @Override
     public void initialize() {
         timer.reset();

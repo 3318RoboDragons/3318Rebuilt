@@ -12,9 +12,6 @@ public class ManualFeed extends Command{
     private final Intake intake;
     private final Hopper hopper;
     private final Feeder feeder;
-    
-
-
 
     public ManualFeed(Intake intake, Hopper hopper, Feeder feeder) {
         this.intake = intake;
@@ -23,8 +20,6 @@ public class ManualFeed extends Command{
 
         addRequirements(intake, hopper, feeder);
     }
-
-
 
     @Override
     public void execute()

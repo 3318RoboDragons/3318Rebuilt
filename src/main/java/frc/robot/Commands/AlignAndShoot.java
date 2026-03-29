@@ -34,7 +34,7 @@ public class AlignAndShoot extends Command{
     private final Hopper hopper;
     private final Feeder feeder;
     private final Shooter shooter;
-    private final PhotonCamera camera;
+    //private final PhotonCamera camera;
     private final CommandSwerveDrivetrain drivetrain;
     private final SwerveRequest.FieldCentric drive;
 
@@ -42,7 +42,7 @@ public class AlignAndShoot extends Command{
     private State state;
     private Pose2d hubCoords = null;
     private Timer timer = new Timer();
-    private Timer lostTarget = new Timer();
+    //private Timer lostTarget = new Timer();
     double targetSpeed = Constants.MANUAL_SHOOTER_SPEED;
 
     public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive, PhotonCamera camera) {
@@ -52,7 +52,7 @@ public class AlignAndShoot extends Command{
         this.shooter = shooter;
         this.drivetrain = drivetrain;
         this.drive = drive;
-        this.camera = camera;
+        //this.camera = camera;
 
         addRequirements(intake, hopper, feeder, shooter, drivetrain);
     }
@@ -60,95 +60,54 @@ public class AlignAndShoot extends Command{
     @Override
     public void initialize() {
         timer.reset();
-        lostTarget.reset();
+        //lostTarget.reset();
         state = State.CLEAR;
         //LimelightHelpers.setPipelineIndex(Constants.LIMELIGHT_NAME, Constants.HUB_PIPELINE_INDEX); //looks for only the hub april tags, limelight
         timer.start();
-        lostTarget.start();
+        //lostTarget.start();
         hubCoords = findHubCoords();
     }
 
     @Override
     public void execute() {
         switch(state){
-        case CLEAR: //Runs the feeder motors backwards to clear any balls still stuck in the shooter
-            feeder.setFeederSpeed(Constants.CLEAR_POWER);
-
-            if (timer.hasElapsed(Constants.CLEAR_TIME_SEC)){
-                feeder.stop();
-                timer.stop();
-                state = State.PREPARE;
-            }
-            break;
-
-        case PREPARE: //Aligns the bot with the hub and spins the shooter motors up to speed
-
-            //locks the translational movement and turns the robot towards the hub
-            drivetrain.setControl(
-                drive.withVelocityX(0) 
-                    .withVelocityY(0) 
-                    .withRotationalRate(1)
-                    .withRotationalRate(calcRotation()) // Locks rotation towards april tag
-            );
-        
-
-            //boolean hasTarget = LimelightHelpers.getTV(Constants.LIMELIGHT_NAME); //Does the limelight see a target (TV)
-            var results = camera.getAllUnreadResults();
-            boolean hasTarget = false;
-            PhotonTrackedTarget target = null;
-            for (var result : results) {
-                if (result.hasTargets()){
-                    hasTarget = true;
-                    target = result.getBestTarget();
+            case CLEAR: //Runs the feeder motors backwards to clear any balls still stuck in the shooter
+                feeder.setFeederSpeed(Constants.CLEAR_POWER);
+                if (timer.hasElapsed(Constants.CLEAR_TIME_SEC)){
+                    feeder.stop();
+                    timer.stop();
+                    state = State.PREPARE;
                 }
-            }
-            if (hasTarget){
-                lostTarget.reset();
-                targetSpeed = shooter.getCorrectedRPS(calcSpeed());
-                // var pose = LimelightHelpers.getTargetPose3d_CameraSpace(Constants.LIMELIGHT_NAME);
-                // if (pose != null){
-                //     double x = pose.getX(); //Left/right
-                //     double z = pose.getZ(); //toward target
-                //     targetSpeed = shooter.getCorrectedRPS(Math.sqrt(x*x + z*z)); //calculates speed required to go into the hub
-                // }
-            }
-            else {
-                if (lostTarget.hasElapsed(1)){ //Waits 1 second before exiting the command, this is to stop camera flickers from stopping it
-                    state = State.DONE;
-                    //Add later some sort of warning that april tag not found
+                break;
+
+            case PREPARE: //Aligns the bot with the hub and spins the shooter motors up to speed
+
+                //locks the translational movement and turns the robot towards the hub
+                drivetrain.setControl(
+                    drive.withVelocityX(0) 
+                        .withVelocityY(0) 
+                        .withRotationalRate(1)
+                        .withRotationalRate(calcRotation()) // Locks rotation towards april tag
+                );
+                targetSpeed = shooter.getCorrectedRPS(calcDistance());//spins the shooter up to speed (and maybe moves linear actuator)
+                shooter.setShooterSpeed(targetSpeed); //Sets the shooter to the calculated speed
+
+                //checks if robot is at the correction orientation and shooter is at speed
+                if (Math.abs(calcCorrectionTheta()) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
+                    state = State.FEED;
                 }
-            }
+                break;
 
-            shooter.setShooterSpeed(targetSpeed); //Sets the shooter to the calculated speed
-
-            //checks if robot is at the correction orientation and shooter is at speed
-            if (Math.abs(target.getYaw()) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
-                state = State.FEED;
-            }
-
-            // if (Math.abs(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME)) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
-            //     state = State.FEED;
-            // }
-
-            //limelight code
-            // drivetrain.setControl(
-            //     drive.withVelocityX(0) 
-            //         .withVelocityY(0) 
-            //         .withRotationalRate(1)
-            //         //.withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
-            // );
-            break;
-
-        case FEED: //Runs all of the motors required in the shooting sequence
-            feeder.setFeederSpeed(Constants.FEED_POWER);
-            hopper.setHopperSpeed(Constants.FEED_POWER);
-            intake.setWheelSpeedPercentage(Constants.FEED_POWER);
-            shooter.setShooterSpeed(targetSpeed);
-            break;
-        
-        case DONE:
-            break;
-    }
+            case FEED: //Runs all of the motors required in the shooting sequence
+                feeder.setFeederSpeed(Constants.FEED_POWER);
+                hopper.setHopperSpeed(Constants.FEED_POWER);
+                intake.setWheelSpeedPercentage(Constants.FEED_POWER);
+                shooter.setShooterSpeed(targetSpeed);
+                break;
+            
+            case DONE: //does nothing, transitions to isFinished
+                break;
+        }
 
         
     }
@@ -184,6 +143,21 @@ public class AlignAndShoot extends Command{
 
     //calculates the angle the bot needs to turn at to face the hub, uses the bot's internal pose and odometry
     public double calcRotation(){
+        double correctionTheta = calcCorrectionTheta();
+        double output = correctionTheta * Constants.POSE_ALIGN_GAIN;
+        if(Math.abs(correctionTheta) > Constants.ALIGN_ANGLE_TOLERANCE)
+        {
+            output+= Math.copySign(Constants.ALIGN_MINIMUM__ROTATION_SPEED, correctionTheta);
+        }
+        else
+        {
+            output = 0; //don't move if below tolerance
+        }
+        return MathUtil.clamp(output, -Constants.ALIGN_MAXIMUM_ROTATION_SPEED, Constants.ALIGN_MAXIMUM_ROTATION_SPEED);
+    }
+
+    //returns the difference between the angle between the robot and the hub and the actual rotation of the robot
+    public double calcCorrectionTheta(){
         Pose2d swervePose = drivetrain.getState().Pose;
         double botRotation = drivetrain.getState().Pose.getRotation().getRadians();
         double targetTheta = Math.PI / 2.0; //the only time this won't be correctly set is when the target angle is pi/2 or -pi/2 b/c of divide by 0
@@ -194,22 +168,12 @@ public class AlignAndShoot extends Command{
         catch(Exception e)
         {
         }
-            double correctionTheta = MathUtil.angleModulus(targetTheta-botRotation);
-            double output = correctionTheta * Constants.POSE_ALIGN_GAIN;
-            if(Math.abs(correctionTheta) > Constants.ALIGN_ANGLE_TOLERANCE)
-            {
-                output+= Math.copySign(Constants.ALIGN_MINIMUM__ROTATION_SPEED, correctionTheta);
-            }
-            else
-            {
-                output = 0; //don't move if below tolerance
-            }
-            SmartDashboard.putNumber("Target", targetTheta);
-            SmartDashboard.putNumber("BotRot", botRotation);
-        return MathUtil.clamp(output, -Constants.ALIGN_MAXIMUM_ROTATION_SPEED, Constants.ALIGN_MAXIMUM_ROTATION_SPEED);
+        return MathUtil.angleModulus(targetTheta-botRotation);
+        //double correctionTheta = MathUtil.angleModulus(targetTheta-botRotation);
     }
-
-    public double calcSpeed(){
+    
+    //returns the distance between the hub and the robot
+    public double calcDistance(){
         Pose2d swervePose = drivetrain.getState().Pose;
         double xOffSet = swervePose.getX() - hubCoords.getX();
         double yOffSet = swervePose.getY() - hubCoords.getY();

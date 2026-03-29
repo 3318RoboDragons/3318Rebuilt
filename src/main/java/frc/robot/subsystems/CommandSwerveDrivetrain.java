@@ -32,6 +32,7 @@ import frc.robot.LimelightHelpers;
 import frc.robot.RobotContainer;
 import frc.robot.subsystems.TunerConstants.TunerSwerveDrivetrain;
 import org.photonvision.PhotonPoseEstimator;
+import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.EstimatedRobotPose;
 /**
@@ -261,26 +262,26 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
         
         //limelight, deprecated
-        if(LimelightHelpers.getTV(Constants.LIMELIGHT_NAME))
-        {
-            double latency = LimelightHelpers.getLatency_Capture(Constants.LIMELIGHT_NAME) + LimelightHelpers.getLatency_Pipeline(Constants.LIMELIGHT_NAME);
-            double timestamp = Timer.getFPGATimestamp() - (latency / 1000.0);
-            addVisionMeasurement(LimelightHelpers.getBotPose2d(Constants.LIMELIGHT_NAME), timestamp);
-        }
+        // if(LimelightHelpers.getTV(Constants.LIMELIGHT_NAME))
+        // {
+        //      double latency = LimelightHelpers.getLatency_Capture(Constants.LIMELIGHT_NAME) + LimelightHelpers.getLatency_Pipeline(Constants.LIMELIGHT_NAME);
+        //      double timestamp = Timer.getFPGATimestamp() - (latency / 1000.0);
+        // addVisionMeasurement(LimelightHelpers.getBotPose2d(Constants.LIMELIGHT_NAME), timestamp);
+        // }
         
         //Generated, theoretically fuses the two poses together
-        // Optional<EstimatedRobotPose> visionEst = visionEstimator.visionEstimationUpdate();
+        Optional<EstimatedRobotPose> visionEst = visionEstimator.visionEstimationUpdate();
 
-        // visionEst.ifPresent(est -> {
-            // Pose2d visionPose = est.estimatedPose.toPose2d();
-            // double timestamp = est.timestampSeconds;  // PhotonVision-provided timestamp
-            // Matrix<N3, N1> stdDevs = visionEstimator.getEstimationStdDevs();
+        visionEst.ifPresent(est -> {
+            Pose2d visionPose = est.estimatedPose.toPose2d();
+            double timestamp = est.timestampSeconds;  // PhotonVision-provided timestamp
+            Matrix<N3, N1> stdDevs = visionEstimator.getEstimationStdDevs();
 
             // Add the vision measurement to the swerve Kalman filter
-            // addVisionMeasurement(visionPose, timestamp, stdDevs);
-        // });
-        Pose2d adjusted = new Pose2d(getState().Pose.getX()+8, getState().Pose.getY()+4, getState().Pose.getRotation());
-        field.setRobotPose(adjusted); //Updates the field map with robot pose
+            addVisionMeasurement(visionPose, timestamp, stdDevs);
+        });
+
+        field.setRobotPose(getState().Pose); //Updates the field map with robot pose
         
     }
 
@@ -343,6 +344,4 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
     public Optional<Pose2d> samplePoseAt(double timestampSeconds) {
         return super.samplePoseAt(Utils.fpgaToCurrentTime(timestampSeconds));
     }
-
-
 }
