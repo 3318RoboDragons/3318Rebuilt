@@ -8,27 +8,52 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 7.74,
-        "y": 5.43174798134315
+        "x": 10.987118402286894,
+        "y": 7.754864479321089
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 4.724807417974322,
-        "y": 7.431398002853067
+        "x": 4.660114122686324,
+        "y": 7.431398002858893
       },
       "prevControl": {
-        "x": 7.95947218259629,
-        "y": 7.405520684736091
+        "x": 6.419771754640676,
+        "y": 7.4184593438004045
+      },
+      "nextControl": {
+        "x": 3.9738956651993362,
+        "y": 7.436443726811004
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.81,
+        "y": 6.28
+      },
+      "prevControl": {
+        "x": 1.6019060130958367,
+        "y": 7.153068997327056
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.8272921108742064,
+      "rotationDegrees": 0.0
+    },
+    {
+      "waypointRelativePos": 1.552238805970138,
+      "rotationDegrees": 0.0
+    }
+  ],
   "constraintZones": [],
   "pointTowardsZones": [],
   "eventMarkers": [],
@@ -42,7 +67,7 @@
   },
   "goalEndState": {
     "velocity": 0,
-    "rotation": 0.0
+    "rotation": 130.0
   },
   "reversed": false,
   "folder": "Gainsville",

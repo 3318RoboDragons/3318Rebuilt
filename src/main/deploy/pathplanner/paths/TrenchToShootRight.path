@@ -3,13 +3,13 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 13.0,
-        "y": 7.431
+        "x": 13.562,
+        "y": 5.969
       },
       "prevControl": null,
       "nextControl": {
-        "x": 13.56249666221981,
-        "y": 6.996533307375819
+        "x": 14.12449666221981,
+        "y": 5.53453330737582
       },
       "isLocked": false,
       "linkedName": "RedTrench"
@@ -48,7 +48,7 @@
   "folder": "Gainsville",
   "idealStartingState": {
     "velocity": 0,
-    "rotation": 180.0
+    "rotation": 50.0
   },
   "useDefaultConstraints": true
 }

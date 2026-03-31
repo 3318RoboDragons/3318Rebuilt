@@ -27,6 +27,7 @@ import frc.robot.subsystems.TunerConstants;
 import frc.robot.subsystems.Hopper;
 import frc.robot.subsystems.Shooter;
 import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Hood;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.VisionEstimation;
 
@@ -40,6 +41,7 @@ import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine.Direction;
 import frc.robot.Commands.SpinIntakeWheelMotor;
 import frc.robot.Commands.TuneShoot;
 import frc.robot.Commands.ManualShoot;
+import frc.robot.Commands.MoveHood;
 import frc.robot.Commands.AlignAndShoot;
 import frc.robot.Commands.HomeIntakeArm;
 import frc.robot.Commands.ManualFeed;
@@ -55,6 +57,7 @@ public class RobotContainer {
     private final Hopper hopperSubsystem = new Hopper();
     private final Shooter shooterSubsystem = new Shooter();
     private final Feeder feederSubsystem = new Feeder();
+    private final Hood hoodSubsystem = new Hood();
     private final CANBus driveTrainCanBus = new CANBus("drivetrain");
 
     private final PhotonCamera camera = new PhotonCamera(Constants.PHOTON_NAME);
@@ -106,10 +109,12 @@ public class RobotContainer {
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.5)); //Outtake
         operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5)); //Intake
 
-        operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
-        operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
+        // operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
+        // operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
+        operator.x().whileTrue(new MoveHood(hoodSubsystem, Math.sqrt(Math.pow(drivetrain.getState().Pose.getX() - Constants.RED_HUB_CORDS.getX(), 2)+Math.pow(drivetrain.getState().Pose.getY() - Constants.RED_HUB_CORDS.getY(), 2))));
 
-        operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
+        // operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
+        
         operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
 
         //Deprecated, limelight
@@ -142,6 +147,7 @@ public class RobotContainer {
             double botRotation = drivetrain.getState().Pose.getRotation().getRadians();
             double targetTheta = Math.PI / 2.0; //the only time this won't be correctly set is when the target angle is pi/2 or -pi/2 b/c of divide by 0
 
+            
             try{
                 targetTheta = Math.atan( (swervePose.getY()-Constants.RED_HUB_CORDS.getY()) / (swervePose.getX() - Constants.RED_HUB_CORDS.getX())) + ((Constants.RED_HUB_CORDS.getX() - swervePose.getX() < 0)? Math.PI : 0);
             }

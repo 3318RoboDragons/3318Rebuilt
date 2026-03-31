@@ -34,7 +34,7 @@
   "eventMarkers": [
     {
       "name": "IntakeArmDown",
-      "waypointRelativePos": 0.4996623902768335,
+      "waypointRelativePos": 0.5455773126265993,
       "endWaypointRelativePos": null,
       "command": null
     }

@@ -19,13 +19,7 @@
         {
           "type": "path",
           "data": {
-            "pathName": "CenterToTrenchRight"
-          }
-        },
-        {
-          "type": "path",
-          "data": {
-            "pathName": "TrenchToShootRight"
+            "pathName": "CenterToShootRight"
           }
         },
         {

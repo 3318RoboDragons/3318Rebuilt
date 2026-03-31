@@ -8,11 +8,11 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 11.236898007740251,
-        "y": 7.375098114552146
+        "x": 11.236012002334789,
+        "y": 7.431
       },
       "isLocked": false,
-      "linkedName": "RedTrench"
+      "linkedName": null
     },
     {
       "anchor": {
@@ -34,7 +34,7 @@
   "eventMarkers": [
     {
       "name": "IntakeArmDown",
-      "waypointRelativePos": 0.3511141120864304,
+      "waypointRelativePos": 0.48345712356515846,
       "endWaypointRelativePos": null,
       "command": null
     }
@@ -54,7 +54,7 @@
   "reversed": false,
   "folder": "Gainsville",
   "idealStartingState": {
-    "velocity": 0,
+    "velocity": 0.0,
     "rotation": 180.0
   },
   "useDefaultConstraints": true

@@ -42,6 +42,8 @@ public final class Constants {
     public static final int BACK_RIGHT_STEER_ID = 6;
     public static final int BACK_RIGHT_CANCODER_ID = 11;
 
+    public static  final int ACTUATOR_ID = 0;
+
     public static final int HALL_EFFECT_HOMING_DIO_PORT = 0;
     public static final double HALL_EFFECT_DEBOUNCE_SEC = 0.02;
 
@@ -156,4 +158,14 @@ public final class Constants {
     public static final double ALIGN_MAXIMUM_ROTATION_SPEED = 3; // radians per second
     public static final double ALIGN_MAXIXMUM_TRANSLATION_SPEED = 0.5; // meters per second
     public static final double ALIGN_ANGLE_TOLERANCE = 0.1; //radians
+
+
+    public static final double RADIUS_SERVO_MOUNT = 0.125;
+    public static final double MOUNT_OFFSET = 0.05;
+    public static final double FIXED_X = 0.120;
+    public static final double FIXED_Y = -0.120;
+
+    public static final double ACTUATOR_LENGTH = 0.175;
+    public static final double STROKE_LENGTH = 0.1;
+    public static final double SHOOTER_SPEED = 10;
 }
