@@ -19,7 +19,7 @@ public class Feeder extends SubsystemBase {
         SparkMaxConfig feederConfig = new SparkMaxConfig();
 
         feederConfig
-                .smartCurrentLimit(40)
+                .smartCurrentLimit(30)
                 .idleMode(IdleMode.kCoast)
                 .inverted(false);
 

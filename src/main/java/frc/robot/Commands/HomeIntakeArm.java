@@ -2,6 +2,7 @@ package frc.robot.Commands;
 
 import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
+import com.revrobotics.spark.SparkBase.ControlType;
 
 import edu.wpi.first.wpilibj2.command.Command;
 
@@ -11,7 +12,7 @@ public class HomeIntakeArm extends Command {
 
     public HomeIntakeArm(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
-        this.isHomed = intakeSubsystem.getHallEffectSensorState();
+        this.isHomed = false;
 
         addRequirements(intakeSubsystem);
     }
@@ -20,7 +21,7 @@ public class HomeIntakeArm extends Command {
     public void execute() {
         if(intakeSubsystem.getHallEffectSensorState())
         {
-            intakeSubsystem.setArmSpeed(0);
+            intakeSubsystem.setArmSpeed(0.05);
             this.isHomed = true;
         }
         else
@@ -39,8 +40,9 @@ public class HomeIntakeArm extends Command {
     @Override
     public void end(boolean interrupted) 
     {
-        intakeSubsystem.resetLifterEncoder();
-        intakeSubsystem.setArmSpeed(0);
-        
+        if (isHomed){
+            intakeSubsystem.resetLifterEncoder();
+        }
+        intakeSubsystem.getPIDController().setSetpoint(intakeSubsystem.getEncoder().getPosition(), ControlType.kPosition);
     }
 }

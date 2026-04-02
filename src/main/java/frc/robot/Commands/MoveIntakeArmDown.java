@@ -13,6 +13,7 @@ public class MoveIntakeArmDown extends Command {
     private final Intake intakeSubsystem;
     private final SparkClosedLoopController pidController;  
     private final RelativeEncoder encoder;  
+    private boolean reachedClosePosition = false;
 
     public MoveIntakeArmDown(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
@@ -26,19 +27,25 @@ public class MoveIntakeArmDown extends Command {
     public void initialize() {
         //start moving to the up or down position based on if it's currently up or down
         //if (intakeSubsystem.isArmUp()) {
-            pidController.setSetpoint(Constants.INTAKE_LIFTER_DOWN_POS, ControlType.kPosition);
+        pidController.setSetpoint(Constants.INTAKE_LIFTER_DOWN_POS, ControlType.kPosition);
         //}
     }
 
     @Override
     public void execute() {
-        
+        if (!reachedClosePosition){
+            if (Math.abs(encoder.getPosition() - Constants.INTAKE_LIFTER_DOWN_POS) < Constants.INTAKE_LIFTER_TOLERANCE){
+                reachedClosePosition = true;
+
+                intakeSubsystem.stop();
+            }
+        }
     }
 
     @Override
     public boolean isFinished() {
         //continuously check if it has reached the up/down position (fault tolerance of 0.05)
-        return Math.abs(encoder.getPosition() - Constants.INTAKE_LIFTER_DOWN_POS) < Constants.INTAKE_LIFTER_TOLERANCE;
+        return reachedClosePosition;
     }
 
     @Override
