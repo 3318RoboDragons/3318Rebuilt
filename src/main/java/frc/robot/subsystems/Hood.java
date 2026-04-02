@@ -41,7 +41,7 @@ public class Hood extends SubsystemBase {
     {
         double A = -(Constants.g *xDistance*xDistance)/(2*Constants.SHOOTER_SPEED*Constants.SHOOTER_SPEED);
         double B = xDistance;
-        double C = A - (Constants.HUB_HEIGHT-Constants.SHOOTERHEIGHTINCHES)*0.254;
+        double C = A - (Constants.HUB_HEIGHT-Constants.SHOOTERHEIGHTINCHES)*0.0254;
 
         double targetAngle = Math.atan((-1*B - Math.sqrt(B*B-4*A*C))/(2*A));
         return targetAngle;
