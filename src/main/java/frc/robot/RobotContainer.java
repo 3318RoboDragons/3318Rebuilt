@@ -17,6 +17,7 @@ import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 import org.photonvision.EstimatedRobotPose;
+import edu.wpi.first.wpilibj2.command.RunCommand;
 import com.ctre.phoenix6.CANBus;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -72,6 +73,15 @@ public class RobotContainer {
 
     public RobotContainer() {
         configureControllerButtons();
+
+        // ---- Sets the hopper's default state to be running
+        hopperSubsystem.setDefaultCommand(
+            new RunCommand(
+                () -> hopperSubsystem.setHopperSpeed(-0.2),
+                hopperSubsystem
+            )
+        );
+        
         // configureWebCam(); //Deprecated
 
         new HomeIntakeArm(intakeSubsystem).schedule();

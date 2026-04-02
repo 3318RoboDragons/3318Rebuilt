@@ -20,7 +20,7 @@ public class Hopper extends SubsystemBase {
         SparkMaxConfig hopperConfig = new SparkMaxConfig();
 
         hopperConfig
-                .smartCurrentLimit(40)
+                .smartCurrentLimit(30)
                 .idleMode(IdleMode.kBrake)
                 .inverted(false);
 

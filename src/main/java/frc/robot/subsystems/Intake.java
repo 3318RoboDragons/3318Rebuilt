@@ -33,7 +33,7 @@ public class Intake extends SubsystemBase {
 
     //HALL_EFFECT_DEBOUNCE_SEC might need tuning
     private final Debouncer hallEffectDebouncer = new Debouncer(Constants.HALL_EFFECT_DEBOUNCE_SEC, Debouncer.DebounceType.kBoth);
-    private SparkMaxConfig cSparkMaxConfig = new SparkMaxConfig();
+    //private SparkMaxConfig cSparkMaxConfig = new SparkMaxConfig();
 
 
     public Intake() {
@@ -42,17 +42,21 @@ public class Intake extends SubsystemBase {
         pidController = intakeArmMotor.getClosedLoopController();
 
         //these need tuning
-        cSparkMaxConfig.closedLoop.pid(0.2,0,0);
-        intakeArmMotor.configure(cSparkMaxConfig,ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
+        //cSparkMaxConfig.closedLoop.pid(0.2,0,0);
+        //intakeArmMotor.configure(cSparkMaxConfig,ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
         intakeWheelMotorLeft = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_LEFT); // kraken
         intakeWheelMotorRight = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_RIGHT);
+
         SparkMaxConfig armConfig = new SparkMaxConfig();
 
         armConfig
-                .smartCurrentLimit(40)
+                .smartCurrentLimit(30)
                 .idleMode(IdleMode.kBrake)
                 .inverted(false);
+        
+        armConfig.closedLoop.pid(0.2,0,0);
+
         intakeArmMotor.configure(
                 armConfig,
                 ResetMode.kResetSafeParameters,
