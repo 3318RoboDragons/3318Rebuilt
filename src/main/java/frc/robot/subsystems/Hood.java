@@ -43,14 +43,14 @@ public class Hood extends SubsystemBase {
         double B = xDistance;
         double C = A - (Constants.HUB_HEIGHT-Constants.SHOOTERHEIGHTINCHES)*0.0254;
 
-        double targetAngle = Math.atan((-1*B - Math.sqrt(B*B-4*A*C))/(2*A));
+        double targetAngle = Math.atan((-1*B + Math.sqrt(B*B-4*A*C))/(2*A));
         return targetAngle;
     }
 
     public double getServoPositionFromTarget(double targetAngle)
     {
-        double mountToFixedX = Constants.RADIUS_SERVO_MOUNT * Math.sin(Math.PI/2.0 - targetAngle + Constants.MOUNT_OFFSET) - Constants.FIXED_X;
-        double mountToFixedY = Constants.RADIUS_SERVO_MOUNT * Math.cos(Math.PI/2.0 - targetAngle + Constants.MOUNT_OFFSET) - Constants.FIXED_Y;
+        double mountToFixedX = Constants.RADIUS_SERVO_MOUNT * Math.cos(targetAngle + Constants.MOUNT_OFFSET) - Constants.FIXED_X;
+        double mountToFixedY = Constants.RADIUS_SERVO_MOUNT * Math.sin(targetAngle + Constants.MOUNT_OFFSET) - Constants.FIXED_Y;
 
         double targetBarLength = Math.sqrt(mountToFixedX * mountToFixedX + mountToFixedY*mountToFixedY);
 
