@@ -1,7 +1,9 @@
 package frc.robot.Commands;
 
 import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj.XboxController;
 import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.Feeder;
@@ -11,18 +13,18 @@ import frc.robot.subsystems.Shooter;
 
 public class ManualHood extends Command{
     private final Hood hood;
-    private double absPos;
+    private CommandXboxController opController;
 
-    public ManualHood(Hood hood, double pos) {
+    public ManualHood(Hood hood, CommandXboxController opController) {
         this.hood = hood;
-        this.absPos = Math.abs(pos);
+        this.opController = opController;
         addRequirements(hood);
     }
 
     @Override
     public void execute()
     {
-        hood.setPosition(absPos);
+        hood.setPosition(4*Math.abs(opController.getLeftY()));
     }
 
     @Override

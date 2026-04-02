@@ -2,6 +2,7 @@ package frc.robot.subsystems;
 
 import com.revrobotics.PersistMode;
 import com.revrobotics.ResetMode;
+import com.revrobotics.servohub.config.ServoChannelConfig;
 import com.revrobotics.spark.SparkMax;
 import com.revrobotics.spark.config.SparkMaxConfig;
 import com.revrobotics.spark.config.SparkBaseConfig.IdleMode;
@@ -18,12 +19,14 @@ public class Hood extends SubsystemBase {
 
     public Hood() {
         actuator = new Servo(Constants.ACTUATOR_ID);
+        
     }
 
     public void setPosition(double distance) {
         SmartDashboard.putNumber("hooddistance", distance);
         try{
-        actuator.setPosition(MathUtil.clamp(getServoPositionFromTarget(getTargetAngleFromDistance(distance)),0, 1));
+        actuator.setPulseTimeMicroseconds((int)MathUtil.clamp(1000+getServoPositionFromTarget(getTargetAngleFromDistance(distance)),1000, 2000));
+
         }
         catch(Exception e)
         {
@@ -56,6 +59,6 @@ public class Hood extends SubsystemBase {
 
         double targetServoPos = (targetBarLength - Constants.ACTUATOR_LENGTH)/Constants.STROKE_LENGTH;
         SmartDashboard.putNumber("targetServo", targetServoPos);
-        return targetServoPos;
+        return 1000*targetServoPos;
     }
 }

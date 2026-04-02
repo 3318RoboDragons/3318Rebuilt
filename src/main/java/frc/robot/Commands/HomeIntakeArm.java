@@ -4,6 +4,7 @@ import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
 import com.revrobotics.spark.SparkBase.ControlType;
 
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 
 public class HomeIntakeArm extends Command {
@@ -13,6 +14,7 @@ public class HomeIntakeArm extends Command {
     public HomeIntakeArm(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
         this.isHomed = false;
+        SmartDashboard.putBoolean("isHomed", isHomed);
 
         addRequirements(intakeSubsystem);
     }
@@ -21,7 +23,7 @@ public class HomeIntakeArm extends Command {
     public void execute() {
         if(intakeSubsystem.getHallEffectSensorState())
         {
-            intakeSubsystem.setArmSpeed(0.05);
+            intakeSubsystem.setArmSpeed(0);
             this.isHomed = true;
         }
         else
@@ -40,9 +42,12 @@ public class HomeIntakeArm extends Command {
     @Override
     public void end(boolean interrupted) 
     {
+        SmartDashboard.putBoolean("isHomed", isHomed);
         if (isHomed){
             intakeSubsystem.resetLifterEncoder();
         }
         intakeSubsystem.getPIDController().setSetpoint(intakeSubsystem.getEncoder().getPosition(), ControlType.kPosition);
+        isHomed = false;
     }
+
 }

@@ -282,7 +282,7 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
             addVisionMeasurement(visionPose, timestamp, stdDevs);
         });
 
-        field.setRobotPose(getState().Pose); //Updates the field map with robot pose
+        field.setRobotPose(getState().Pose.getX()+8,getState().Pose.getY()+4, getState().Pose.getRotation()); //Updates the field map with robot pose
         
     }
 

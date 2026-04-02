@@ -51,5 +51,6 @@ public class MoveIntakeArmDown extends Command {
     @Override
     public void end(boolean interrupted) {
         intakeSubsystem.stop();
+        reachedClosePosition = false;
     }
 }

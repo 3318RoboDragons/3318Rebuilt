@@ -4,6 +4,7 @@ import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj.Timer;
 import frc.robot.Constants;
 import frc.robot.subsystems.Intake;
+import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Feeder;
 import frc.robot.subsystems.Hood;
 import frc.robot.subsystems.Hopper;
@@ -12,12 +13,12 @@ import frc.robot.subsystems.Shooter;
 public class MoveHood extends Command{
 
     private final Hood hood;
-    private double distance;
+    CommandSwerveDrivetrain drivetrain;
     
-    public MoveHood(Hood hood, double distance)
+    public MoveHood(Hood hood, CommandSwerveDrivetrain drivetrain)
     {
         this.hood = hood;
-        this.distance = distance;
+        this.drivetrain=drivetrain;
         addRequirements(this.hood);
     }
 
@@ -28,7 +29,7 @@ public class MoveHood extends Command{
 
     @Override
     public void execute() {
-        hood.setPosition(distance);
+        hood.setPosition(calddist());
 
     }
 
@@ -40,6 +41,11 @@ public class MoveHood extends Command{
     @Override
     public boolean isFinished() {
         return false;
+    }
+
+    public double calddist()
+    {
+        return  Math.sqrt(Math.pow(drivetrain.getState().Pose.getX() - Constants.RED_HUB_CORDS.getX(), 2)+Math.pow(drivetrain.getState().Pose.getY() - Constants.RED_HUB_CORDS.getY(), 2));
     }
 }
 

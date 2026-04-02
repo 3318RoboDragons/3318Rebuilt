@@ -55,7 +55,7 @@ public class Intake extends SubsystemBase {
                 .idleMode(IdleMode.kBrake)
                 .inverted(false);
         
-        armConfig.closedLoop.pid(0.2,0,0);
+        armConfig.closedLoop.pid(0.08,0,0);
 
         intakeArmMotor.configure(
                 armConfig,

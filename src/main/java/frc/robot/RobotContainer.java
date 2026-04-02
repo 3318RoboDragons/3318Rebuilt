@@ -18,6 +18,7 @@ import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
 import org.photonvision.EstimatedRobotPose;
 import edu.wpi.first.wpilibj2.command.RunCommand;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import com.ctre.phoenix6.CANBus;
 
 import com.ctre.phoenix6.swerve.SwerveRequest;
@@ -75,16 +76,18 @@ public class RobotContainer {
         configureControllerButtons();
 
         // ---- Sets the hopper's default state to be running
-        hopperSubsystem.setDefaultCommand(
-            new RunCommand(
-                () -> hopperSubsystem.setHopperSpeed(-0.2),
-                hopperSubsystem
-            )
-        );
+        // hopperSubsystem.setDefaultCommand(
+        //     new RunCommand(
+        //         () -> hopperSubsystem.setHopperSpeed(-0.1),
+        //         hopperSubsystem
+        //     )
+        // );
         
         // configureWebCam(); //Deprecated
 
-        new HomeIntakeArm(intakeSubsystem).schedule();
+        //new HomeIntakeArm(intakeSubsystem).schedule();
+        //CommandScheduler.getInstance().schedule(new HomeIntakeArm(intakeSubsystem));
+
         NamedCommands.registerCommand("AutoShootBalls", new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera, hoodSubsystem)
                                                         .withTimeout(5.0)
         );
@@ -121,13 +124,18 @@ public class RobotContainer {
 
         operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
         operator.start().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
-        operator.x().whileTrue(new MoveHood(hoodSubsystem, Math.sqrt(Math.pow(drivetrain.getState().Pose.getX() - Constants.RED_HUB_CORDS.getX(), 2)+Math.pow(drivetrain.getState().Pose.getY() - Constants.RED_HUB_CORDS.getY(), 2))));
+        operator.x().whileTrue(new MoveHood(hoodSubsystem, drivetrain));
 
         // operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
         
         operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
-        operator.a().whileTrue(new MoveIntakeArm(intakeSubsystem,operator.getRightY()));
-        operator.b().whileTrue(new ManualHood(hoodSubsystem, operator.getLeftY()));
+
+        operator.a().whileTrue(
+            new RunCommand(
+                () -> hopperSubsystem.setHopperSpeed(operator.getRightY()), hopperSubsystem)
+        );
+
+        operator.b().whileTrue(new ManualHood(hoodSubsystem, operator));
         
 
         //Deprecated, limelight
