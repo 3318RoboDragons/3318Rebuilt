@@ -42,9 +42,11 @@ import frc.robot.Commands.SpinIntakeWheelMotor;
 import frc.robot.Commands.TuneShoot;
 import frc.robot.Commands.ManualShoot;
 import frc.robot.Commands.MoveHood;
+import frc.robot.Commands.MoveIntakeArm;
 import frc.robot.Commands.AlignAndShoot;
 import frc.robot.Commands.HomeIntakeArm;
 import frc.robot.Commands.ManualFeed;
+import frc.robot.Commands.ManualHood;
 import frc.robot.Commands.MoveIntakeArmDown;
 
 public class RobotContainer {
@@ -104,16 +106,19 @@ public class RobotContainer {
         //Auto Align and Shoot
         operator.rightTrigger().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera, hoodSubsystem));
         
-        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.5)); //Outtake
-        operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5)); //Intake
+        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, Constants.INTAKE_POWER)); //Outtake
+        operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -Constants.INTAKE_POWER)); //Intake
 
         operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
-        // operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
+        operator.start().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
         operator.x().whileTrue(new MoveHood(hoodSubsystem, Math.sqrt(Math.pow(drivetrain.getState().Pose.getX() - Constants.RED_HUB_CORDS.getX(), 2)+Math.pow(drivetrain.getState().Pose.getY() - Constants.RED_HUB_CORDS.getY(), 2))));
 
         // operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
         
         operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
+        operator.a().whileTrue(new MoveIntakeArm(intakeSubsystem,operator.getRightY()));
+        operator.b().whileTrue(new ManualHood(hoodSubsystem, operator.getLeftY()));
+        
 
         //Deprecated, limelight
         //  driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->

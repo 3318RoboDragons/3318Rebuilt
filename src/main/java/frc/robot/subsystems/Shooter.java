@@ -26,7 +26,7 @@ public class Shooter extends SubsystemBase {
         shooterConfig.Slot0.kS = 0.2;
         shooterConfig.Slot0.kA = 0.0;
 
-        shooterConfig.CurrentLimits.SupplyCurrentLimit = 40;
+        shooterConfig.CurrentLimits.SupplyCurrentLimit = 30;
         shooterConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
 
         shooterConfig.CurrentLimits.StatorCurrentLimit = 80;

@@ -25,9 +25,9 @@ public class MoveIntakeArmDown extends Command {
     @Override
     public void initialize() {
         //start moving to the up or down position based on if it's currently up or down
-        if (intakeSubsystem.isArmUp()) {
+        //if (intakeSubsystem.isArmUp()) {
             pidController.setSetpoint(Constants.INTAKE_LIFTER_DOWN_POS, ControlType.kPosition);
-        }
+        //}
     }
 
     @Override

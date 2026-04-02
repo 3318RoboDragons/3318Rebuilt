@@ -93,7 +93,7 @@ public final class Constants {
 
 
     public static final double INTAKE_LIFTER_UP_POS = 0.0; //define home rotation
-    public static final double INTAKE_LIFTER_DOWN_POS = 1.0; //define down position
+    public static final double INTAKE_LIFTER_DOWN_POS = -6.0; //define down position
 
     public static final double INTAKE_LIFTER_HOMING_SPEED = 0.3;
     public static final double INTAKE_LIFTER_TOLERANCE = 0.05;
@@ -139,6 +139,7 @@ public final class Constants {
 
     //Hopper, Feeder, Intake speed during feeding
     public static final double FEED_POWER = 0.8;
+    public static final double INTAKE_POWER = 0.8;
 
     //Shooter Correction Factors - adjust with more real world data
     public static final double K1Offset = 4.06547;

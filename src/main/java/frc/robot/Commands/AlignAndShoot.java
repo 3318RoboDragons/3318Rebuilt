@@ -106,7 +106,7 @@ public class AlignAndShoot extends Command{
 
             case FEED: //Runs all of the motors required in the shooting sequence
                 feeder.setFeederSpeed(Constants.FEED_POWER);
-                hopper.setHopperSpeed(Constants.FEED_POWER);
+                hopper.setHopperSpeed(-Constants.FEED_POWER);
                 intake.setWheelSpeedPercentage(Constants.FEED_POWER);
                 shooter.setShooterSpeed(targetSpeed);
                 break;

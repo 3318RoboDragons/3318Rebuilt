@@ -40,5 +40,7 @@ public class HomeIntakeArm extends Command {
     public void end(boolean interrupted) 
     {
         intakeSubsystem.resetLifterEncoder();
+        intakeSubsystem.setArmSpeed(0);
+        
     }
 }

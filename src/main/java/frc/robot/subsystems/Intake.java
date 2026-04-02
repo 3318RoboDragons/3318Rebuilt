@@ -10,6 +10,7 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.spark.SparkClosedLoopController;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
@@ -56,6 +57,30 @@ public class Intake extends SubsystemBase {
                 armConfig,
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
+
+        TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
+        
+        intakeConfig.Slot0.kP = 0.12;
+        intakeConfig.Slot0.kI = 0.0;
+        intakeConfig.Slot0.kD = 0.0;
+
+        intakeConfig.Slot0.kV = 0.11;
+        intakeConfig.Slot0.kS = 0.2;
+        intakeConfig.Slot0.kA = 0.0;
+
+        intakeConfig.CurrentLimits.SupplyCurrentLimit = 30;
+        intakeConfig.CurrentLimits.SupplyCurrentLimitEnable = true;
+
+        intakeConfig.CurrentLimits.StatorCurrentLimit = 80;
+        intakeConfig.CurrentLimits.StatorCurrentLimitEnable = true;
+
+        intakeConfig.Voltage.PeakForwardVoltage = 12.0;
+        intakeConfig.Voltage.PeakReverseVoltage = -12.0;
+
+        intakeConfig.ClosedLoopRamps.VoltageClosedLoopRampPeriod = 0.2;
+
+        intakeWheelMotorRight.getConfigurator().apply(intakeConfig);
+        intakeWheelMotorLeft.getConfigurator().apply(intakeConfig);
         
         //setting rightIntakeWheelMotor as a follower of LeftIntakeWheelMotor
         intakeWheelMotorRight.setControl(new Follower(Constants.INTAKE_WHEEL_KRAKEN_ID_LEFT, MotorAlignmentValue.Opposed));

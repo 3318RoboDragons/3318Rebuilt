@@ -262,12 +262,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
         }
         
         //limelight, deprecated
-        // if(LimelightHelpers.getTV(Constants.LIMELIGHT_NAME))
-        // {
-        //      double latency = LimelightHelpers.getLatency_Capture(Constants.LIMELIGHT_NAME) + LimelightHelpers.getLatency_Pipeline(Constants.LIMELIGHT_NAME);
-        //      double timestamp = Timer.getFPGATimestamp() - (latency / 1000.0);
-        // addVisionMeasurement(LimelightHelpers.getBotPose2d(Constants.LIMELIGHT_NAME), timestamp);
-        // }
+        if(LimelightHelpers.getTV(Constants.LIMELIGHT_NAME))
+        {
+             double latency = LimelightHelpers.getLatency_Capture(Constants.LIMELIGHT_NAME) + LimelightHelpers.getLatency_Pipeline(Constants.LIMELIGHT_NAME);
+             double timestamp = Timer.getFPGATimestamp() - (latency / 1000.0);
+        addVisionMeasurement(LimelightHelpers.getBotPose2d(Constants.LIMELIGHT_NAME), timestamp);
+        }
         
         //Generated, theoretically fuses the two poses together
         Optional<EstimatedRobotPose> visionEst = visionEstimator.visionEstimationUpdate();
