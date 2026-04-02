@@ -51,8 +51,6 @@ public class RobotContainer {
     public final CommandXboxController driver = new CommandXboxController(0);
     public final CommandXboxController operator = new CommandXboxController(1);
 
-    private static AtomicReference<Double> lastFrameTimeStamp;
-
     private final Intake intakeSubsystem = new Intake();
     private final Hopper hopperSubsystem = new Hopper();
     private final Shooter shooterSubsystem = new Shooter();
@@ -75,7 +73,7 @@ public class RobotContainer {
         // configureWebCam(); //Deprecated
 
         new HomeIntakeArm(intakeSubsystem).schedule();
-        NamedCommands.registerCommand("AutoShootBalls", new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera)
+        NamedCommands.registerCommand("AutoShootBalls", new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera, hoodSubsystem)
                                                         .withTimeout(5.0)
         );
         NamedCommands.registerCommand("ManualShoot", new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)
@@ -104,12 +102,12 @@ public class RobotContainer {
         //Manual Shooter, set at 53 RPS
         operator.rightBumper().whileTrue(new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)); 
         //Auto Align and Shoot
-        operator.rightTrigger().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera));
+        operator.rightTrigger().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera, hoodSubsystem));
         
         operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, 0.5)); //Outtake
         operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -0.5)); //Intake
 
-        // operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
+        operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
         // operator.x().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
         operator.x().whileTrue(new MoveHood(hoodSubsystem, Math.sqrt(Math.pow(drivetrain.getState().Pose.getX() - Constants.RED_HUB_CORDS.getX(), 2)+Math.pow(drivetrain.getState().Pose.getY() - Constants.RED_HUB_CORDS.getY(), 2))));
 
@@ -118,12 +116,12 @@ public class RobotContainer {
         operator.back().whileTrue(new ManualFeed(intakeSubsystem, hopperSubsystem, feederSubsystem));
 
         //Deprecated, limelight
-         driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
-              drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
-              .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
-              .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
-              )
-         ); 
+        //  driver.rightTrigger().whileTrue(drivetrain.applyRequest(() ->
+        //       drive.withVelocityX(driver.getLeftY() * Constants.MAX_TRANSLATION_MPS) // Drive forward with negative Y (forward)
+        //       .withVelocityY(driver.getLeftX() * Constants.MAX_TRANSLATION_MPS) // Drive left with negative X (left)
+        //       .withRotationalRate(LimelightHelpers.getTX(Constants.LIMELIGHT_NAME) * -Constants.TX_ROTATIONAL_SPEED) // Locks rotation towards april tag
+        //       )
+        //  ); 
 
         //test
         /* 

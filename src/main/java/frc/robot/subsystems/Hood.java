@@ -26,6 +26,7 @@ public class Hood extends SubsystemBase {
     @Override
     public void periodic()
     {
+        SmartDashboard.putNumber("servoPosition", actuator.get());
     }
 
     public double getTargetAngleFromDistance(double xDistance)

@@ -26,6 +26,7 @@ import org.photonvision.EstimatedRobotPose;
 import frc.robot.subsystems.Intake;
 import frc.robot.subsystems.CommandSwerveDrivetrain;
 import frc.robot.subsystems.Feeder;
+import frc.robot.subsystems.Hood;
 import frc.robot.subsystems.Hopper;
 import frc.robot.subsystems.Shooter;
 
@@ -37,6 +38,7 @@ public class AlignAndShoot extends Command{
     //private final PhotonCamera camera;
     private final CommandSwerveDrivetrain drivetrain;
     private final SwerveRequest.FieldCentric drive;
+    private final Hood hood;
 
     private enum State {CLEAR, PREPARE, FEED, DONE}
     private State state;
@@ -45,13 +47,14 @@ public class AlignAndShoot extends Command{
     //private Timer lostTarget = new Timer();
     double targetSpeed = Constants.MANUAL_SHOOTER_SPEED;
 
-    public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive, PhotonCamera camera) {
+    public AlignAndShoot(Intake intake, Hopper hopper, Feeder feeder, Shooter shooter, CommandSwerveDrivetrain drivetrain, SwerveRequest.FieldCentric drive, PhotonCamera camera, Hood hood) {
         this.intake = intake;
         this.hopper = hopper;
         this.feeder = feeder;
         this.shooter = shooter;
         this.drivetrain = drivetrain;
         this.drive = drive;
+        this.hood = hood;
         //this.camera = camera;
 
         addRequirements(intake, hopper, feeder, shooter, drivetrain);
@@ -90,7 +93,10 @@ public class AlignAndShoot extends Command{
                         .withRotationalRate(calcRotation()) // Locks rotation towards april tag
                 );
                 targetSpeed = shooter.getCorrectedRPS(calcDistance());//spins the shooter up to speed (and maybe moves linear actuator)
+                hood.setPosition(calcDistance());
                 shooter.setShooterSpeed(targetSpeed); //Sets the shooter to the calculated speed
+
+
 
                 //checks if robot is at the correction orientation and shooter is at speed
                 if (Math.abs(calcCorrectionTheta()) < 3.0 && shooter.isAtSpeed(targetSpeed)) {
