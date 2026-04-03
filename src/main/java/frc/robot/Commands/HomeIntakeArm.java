@@ -13,10 +13,14 @@ public class HomeIntakeArm extends Command {
 
     public HomeIntakeArm(Intake intakeSubsystem) {
         this.intakeSubsystem = intakeSubsystem;
-        this.isHomed = false;
         SmartDashboard.putBoolean("isHomed", isHomed);
 
-        addRequirements(intakeSubsystem);
+        // addRequirements(intakeSubsystem);
+    }
+
+    @Override
+    public void initialize(){
+        isHomed = false;
     }
 
     @Override

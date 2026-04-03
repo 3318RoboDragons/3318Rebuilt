@@ -168,9 +168,9 @@ public class RobotContainer {
             double botRotation = drivetrain.getState().Pose.getRotation().getRadians();
             double targetTheta = Math.PI / 2.0; //the only time this won't be correctly set is when the target angle is pi/2 or -pi/2 b/c of divide by 0
 
-            
+            Pose2d hubCords = drivetrain.getClosestHub();
             try{
-                targetTheta = Math.atan( (swervePose.getY()-Constants.RED_HUB_CORDS.getY()) / (swervePose.getX() - Constants.RED_HUB_CORDS.getX())) + ((Constants.RED_HUB_CORDS.getX() - swervePose.getX() < 0)? Math.PI : 0);
+                targetTheta = Math.atan( (swervePose.getY()-hubCords.getY()) / (swervePose.getX() - hubCords.getX())) + ((hubCords.getX() - swervePose.getX() < 0)? Math.PI : 0);
             }
             catch(Exception e)
             {
