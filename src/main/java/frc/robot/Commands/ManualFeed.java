@@ -25,7 +25,7 @@ public class ManualFeed extends Command{
     public void execute()
     {
         feeder.setFeederSpeed(Constants.FEED_POWER);
-        hopper.setHopperSpeed(-Constants.FEED_POWER);
+        hopper.setHopperSpeed(Constants.FEED_POWER);
         intake.setWheelSpeedPercentage(Constants.FEED_POWER);
     }
 

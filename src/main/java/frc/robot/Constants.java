@@ -93,9 +93,9 @@ public final class Constants {
 
 
     public static final double INTAKE_LIFTER_UP_POS = 0.0; //define home rotation
-    public static final double INTAKE_LIFTER_DOWN_POS = -6.0; //define down position
+    public static final double INTAKE_LIFTER_DOWN_POS = -6.9; //define down position
 
-    public static final double INTAKE_LIFTER_HOMING_SPEED = 0.25;
+    public static final double INTAKE_LIFTER_HOMING_SPEED = 0.2;
     public static final double INTAKE_LIFTER_TOLERANCE = 0.05;
 
     // Webcam Constants
@@ -131,7 +131,7 @@ public final class Constants {
 
 
     //Manual shooter speed
-    public static final double MANUAL_SHOOTER_SPEED = 53.0;
+    public static final double MANUAL_SHOOTER_SPEED = 57.0;
 
     // "Clear" pulse: briefly run feeder backward to prevent double-feeding
     public static final double CLEAR_POWER    = -0.25;

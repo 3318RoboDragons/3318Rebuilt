@@ -21,6 +21,7 @@ public class Robot extends TimedRobot {
   private static final String RightNeutral = "RightNeutralAuton";
   private static final String LeftNeutral = "LeftNeutralAuton";
   private static final String OnlyShoot = "OnlyShootBalls";
+  private static final String HumanDump = "HumanDump";
   private String m_autoSelected;
   private final SendableChooser<String> m_chooser = new SendableChooser<>();
   private RobotContainer robotContainer;
@@ -34,6 +35,7 @@ public class Robot extends TimedRobot {
     m_chooser.addOption("RightNeutralAuton", RightNeutral);
     m_chooser.addOption("LeftNeutralAuton", LeftNeutral);
     m_chooser.addOption("OnlyShootBalls", OnlyShoot);
+    m_chooser.addOption("HumanDump", HumanDump);
     SmartDashboard.putData("Auto choices", m_chooser);
   }
 

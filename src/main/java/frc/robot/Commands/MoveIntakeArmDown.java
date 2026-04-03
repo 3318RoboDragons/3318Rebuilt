@@ -50,7 +50,8 @@ public class MoveIntakeArmDown extends Command {
 
     @Override
     public void end(boolean interrupted) {
-        intakeSubsystem.stop();
+        //intakeSubsystem.stop();
+        intakeSubsystem.getPIDController().setSetpoint(intakeSubsystem.getEncoder().getPosition(), ControlType.kPosition);
         reachedClosePosition = false;
     }
 }

@@ -60,7 +60,7 @@ public class ManualShoot extends Command{
         case FEED:
             shooter.setShooterSpeed(Constants.MANUAL_SHOOTER_SPEED);
             feeder.setFeederSpeed(Constants.FEED_POWER);
-            hopper.setHopperSpeed(-Constants.FEED_POWER);
+            hopper.setHopperSpeed(Constants.FEED_POWER);
             intake.setWheelSpeedPercentage(Constants.FEED_POWER);
             break;
         }

@@ -89,12 +89,12 @@ public class RobotContainer {
         //CommandScheduler.getInstance().schedule(new HomeIntakeArm(intakeSubsystem));
 
         NamedCommands.registerCommand("AutoShootBalls", new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera, hoodSubsystem)
-                                                        .withTimeout(5.0)
+                                                        .withTimeout(6.0)
         );
         NamedCommands.registerCommand("ManualShoot", new ManualShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem)
-                                                        .withTimeout(5.0));
+                                                        .withTimeout(6.0));
         NamedCommands.registerCommand("IntakeArmDown", new MoveIntakeArmDown(intakeSubsystem));
-        NamedCommands.registerCommand("Intake", new SpinIntakeWheelMotor(intakeSubsystem, -0.5)
+        NamedCommands.registerCommand("Intake", new SpinIntakeWheelMotor(intakeSubsystem, hopperSubsystem, -0.5)
                                                                 .withTimeout(3.0));
     }
     
@@ -119,11 +119,11 @@ public class RobotContainer {
         //Auto Align and Shoot
         operator.rightTrigger().whileTrue(new AlignAndShoot(intakeSubsystem, hopperSubsystem, feederSubsystem, shooterSubsystem, drivetrain, drive, camera, hoodSubsystem));
         
-        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, Constants.INTAKE_POWER)); //Outtake
-        operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, -Constants.INTAKE_POWER)); //Intake
+        operator.leftTrigger().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, hopperSubsystem, Constants.INTAKE_POWER)); //Outtake
+        operator.leftBumper().whileTrue(new SpinIntakeWheelMotor(intakeSubsystem, hopperSubsystem, -Constants.INTAKE_POWER)); //Intake
 
         operator.y().whileTrue(new HomeIntakeArm(intakeSubsystem));
-        operator.start().whileTrue(new MoveIntakeArmDown(intakeSubsystem)); 
+        operator.start().onTrue(new MoveIntakeArmDown(intakeSubsystem)); 
         operator.x().whileTrue(new MoveHood(hoodSubsystem, drivetrain));
 
         // operator.start().toggleOnTrue(new TuneShoot(shooterSubsystem));
