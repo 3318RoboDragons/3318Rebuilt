@@ -8,7 +8,15 @@ import edu.wpi.first.wpilibj.TimedRobot;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.InstantCommand;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.controllers.PPHolonomicDriveController;
+import com.pathplanner.lib.util.DriveFeedforwards;
+import com.pathplanner.lib.config.PIDConstants;
+import edu.wpi.first.wpilibj2.command.Command;
+import com.pathplanner.lib.path.PathPlannerPath;
+import com.pathplanner.lib.auto.AutoBuilder;
 
 /**
  * The methods in this class are called automatically corresponding to each mode, as described in
@@ -16,14 +24,16 @@ import edu.wpi.first.wpilibj2.command.CommandScheduler;
  * this project, you must also update the Main.java file in the project.
  */
 public class Robot extends TimedRobot {
-  private static final String kDefaultAuto = "Default";
-  private static final String kCustomAuto = "My Auto";
-  private static final String RightNeutral = "RightNeutralAuton";
-  private static final String LeftNeutral = "LeftNeutralAuton";
-  private static final String OnlyShoot = "OnlyShootBalls";
-  private static final String HumanDump = "HumanDump";
-  private String m_autoSelected;
-  private final SendableChooser<String> m_chooser = new SendableChooser<>();
+  //private static final String kDefaultAuto = "Default";
+  //private static final String kCustomAuto = "My Auto";
+
+  private static final Command RightNeutral = AutoBuilder.buildAuto("RightNeutralAuton");
+  private static final Command LeftNeutral = AutoBuilder.buildAuto("LeftNeutralAuton");
+  private static final Command OnlyShoot = AutoBuilder.buildAuto("OnlyShootBalls");
+  private static final Command HumanDump = AutoBuilder.buildAuto("HumanDump");
+
+  private Command m_autoSelected;
+  private final SendableChooser<Command> m_chooser;
   private RobotContainer robotContainer;
 
   /**
@@ -31,7 +41,9 @@ public class Robot extends TimedRobot {
    * initialization code. 
    */
   public Robot() {
-    m_chooser.setDefaultOption("Default Auto", kDefaultAuto);
+    m_chooser = AutoBuilder.buildAutoChooser();
+    //m_chooser.setDefaultOption("Default Auto", kDefaultAuto);
+    m_chooser.setDefaultOption("Do Nothing", new InstantCommand());
     m_chooser.addOption("RightNeutralAuton", RightNeutral);
     m_chooser.addOption("LeftNeutralAuton", LeftNeutral);
     m_chooser.addOption("OnlyShootBalls", OnlyShoot);
@@ -69,6 +81,9 @@ public class Robot extends TimedRobot {
   @Override
   public void autonomousInit() {
     m_autoSelected = m_chooser.getSelected();
+    if (m_autoSelected != null){
+      CommandScheduler.getInstance().schedule(m_autoSelected);
+    }
     // m_autoSelected = SmartDashboard.getString("Auto Selector", kDefaultAuto);
     System.out.println("Auto selected: " + m_autoSelected);
   }
@@ -78,15 +93,15 @@ public class Robot extends TimedRobot {
   // make sure to start spinning the hopper neo 
   @Override
   public void autonomousPeriodic() {
-    switch (m_autoSelected) {
-      case kCustomAuto:
-        // Put custom auto code here
-        break;
-      case kDefaultAuto:
-      default:
-        // Put default auto code here
-        break;
-    }
+    // switch (m_autoSelected) {
+    //   case kCustomAuto:
+    //     // Put custom auto code here
+    //     break;
+    //   case kDefaultAuto:
+    //   default:
+    //     // Put default auto code here
+    //     break;
+    // }
   }
 
   /** This function is called once when teleop is enabled. */
