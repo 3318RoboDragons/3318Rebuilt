@@ -16,7 +16,8 @@ public final class Constants {
     public static final int CANivore_ID = 21;
     public static final int PIGEON_ID = 13;
 
-    public static final int INTAKE_ARM_NEO_ID = 14;
+    public static final int INTAKE_ARM_RIGHT_ID = 14;
+    public static final int INTAKE_ARM_LEFT_ID = 22;
     public static final int INTAKE_WHEEL_KRAKEN_ID_LEFT = 15;
     public static final int INTAKE_WHEEL_KRAKEN_ID_RIGHT = 16;
 
@@ -24,7 +25,7 @@ public final class Constants {
     public static final int RIGHT_SHOOTER_KRAKEN_ID = 18;
 
     public static final int FEEDER_SHOOTER_NEO_ID = 19; 
-    public static final int HOPPER_NEO_ID = 20; 
+    public static final int HOPPER_ID = 20; 
 
     public static final int FRONT_LEFT_DRIVE_ID = 3;
     public static final int FRONT_LEFT_STEER_ID = 4;

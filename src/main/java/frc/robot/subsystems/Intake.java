@@ -22,12 +22,13 @@ import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.Constants;
 
 public class Intake extends SubsystemBase {
-    private final SparkMax intakeArmMotor;
+    private final SparkMax intakeArmMotorRight;
+    private final SparkMax intakeArmMotorLeft;
     private final TalonFX intakeWheelMotorLeft;
     private final TalonFX intakeWheelMotorRight;
     private final DutyCycleOut percentageSpeed = new DutyCycleOut(0);
 
-    private final RelativeEncoder encoder;
+    private final RelativeEncoder encoderRight;
     private final SparkClosedLoopController pidController;
     private static DigitalInput hallEffectHomingSensor = new DigitalInput(Constants.HALL_EFFECT_HOMING_DIO_PORT);
 
@@ -37,32 +38,51 @@ public class Intake extends SubsystemBase {
 
 
     public Intake() {
-        intakeArmMotor = new SparkMax(Constants.INTAKE_ARM_NEO_ID, MotorType.kBrushless); // neo
-        encoder = intakeArmMotor.getEncoder();
-        pidController = intakeArmMotor.getClosedLoopController();
+        intakeArmMotorRight = new SparkMax(Constants.INTAKE_ARM_RIGHT_ID, MotorType.kBrushless); // neo
+        intakeArmMotorLeft = new SparkMax(Constants.INTAKE_ARM_LEFT_ID, MotorType.kBrushless);
+        
+        encoderRight = intakeArmMotorRight.getEncoder();
+        pidController = intakeArmMotorRight.getClosedLoopController();
 
         //these need tuning
         //cSparkMaxConfig.closedLoop.pid(0.2,0,0);
         //intakeArmMotor.configure(cSparkMaxConfig,ResetMode.kResetSafeParameters, PersistMode.kPersistParameters);
 
-        intakeWheelMotorLeft = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_LEFT); // kraken
-        intakeWheelMotorRight = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_RIGHT);
+        SparkMaxConfig leadArmConfig = new SparkMaxConfig(); //Motor Configs
 
-        SparkMaxConfig armConfig = new SparkMaxConfig();
-
-        armConfig
+        leadArmConfig
                 .smartCurrentLimit(30)
                 .idleMode(IdleMode.kBrake)
                 .inverted(false);
         
-        armConfig.closedLoop.pid(0.02,0,0);
+        leadArmConfig.closedLoop.pid(0.02,0,0);
 
-        intakeArmMotor.configure(
-                armConfig,
+        intakeArmMotorRight.configure(
+                leadArmConfig,
                 ResetMode.kResetSafeParameters,
                 PersistMode.kPersistParameters);
+        
+        SparkMaxConfig followerArmConfig = new SparkMaxConfig();
 
-        TalonFXConfiguration intakeConfig = new TalonFXConfiguration();
+        followerArmConfig
+                .smartCurrentLimit(30)
+                .idleMode(IdleMode.kBrake)
+                .inverted(false);
+        
+        followerArmConfig.closedLoop.pid(0.02,0,0);
+
+        followerArmConfig.follow(Constants.INTAKE_ARM_RIGHT_ID, true); //Distinction, sets left intake arm motor as a follower of the right arm
+
+        intakeArmMotorLeft.configure(
+                followerArmConfig,
+                ResetMode.kResetSafeParameters,
+                PersistMode.kPersistParameters);
+        
+
+        intakeWheelMotorLeft = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_LEFT); // kraken
+        intakeWheelMotorRight = new TalonFX(Constants.INTAKE_WHEEL_KRAKEN_ID_RIGHT);
+
+        TalonFXConfiguration intakeConfig = new TalonFXConfiguration(); //Motor Configs
         
         intakeConfig.Slot0.kP = 0.12;
         intakeConfig.Slot0.kI = 0.0;
@@ -92,11 +112,11 @@ public class Intake extends SubsystemBase {
 
     // neo methods (arm)
     public void setArmSpeed(double speed) {
-        intakeArmMotor.set(speed);
+        intakeArmMotorRight.set(speed);
     }
 
     public void stop() {
-        intakeArmMotor.stopMotor();
+        intakeArmMotorRight.stopMotor();
     }
 
     public boolean isArmUp(){
@@ -108,7 +128,7 @@ public class Intake extends SubsystemBase {
     }
 
     public RelativeEncoder getEncoder(){
-        return encoder;
+        return encoderRight;
     }
 
     public SparkClosedLoopController getPIDController(){
@@ -127,7 +147,7 @@ public class Intake extends SubsystemBase {
     @Override
     public void periodic()
     {
-        SmartDashboard.putNumber("IntakeLifterPos:", intakeArmMotor.getEncoder().getPosition());
+        SmartDashboard.putNumber("IntakeLifterRightPos:", intakeArmMotorRight.getEncoder().getPosition());
         SmartDashboard.putNumber("IntakeWheelLeftVelocity:", intakeWheelMotorLeft.getVelocity().getValueAsDouble());
         SmartDashboard.putNumber("IntakeWheelRightVelocity:", intakeWheelMotorRight.getVelocity().getValueAsDouble());
     }
@@ -140,7 +160,7 @@ public class Intake extends SubsystemBase {
 
     public void resetLifterEncoder()
     {
-        intakeArmMotor.getEncoder().setPosition(0);
+        intakeArmMotorRight.getEncoder().setPosition(0);
     }
 }
 
